@@ -1,0 +1,6 @@
+.DS_Store
+**/.DS_Store
+*.orig
+**/*.orig
+stremio-hub-chrome.zip
+stremio-hub-firefox.zip

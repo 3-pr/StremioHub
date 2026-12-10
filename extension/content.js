@@ -7,6 +7,7 @@
   const href = window.location.href;
 
   let currentLang = 'ar';
+  let activeProfileLabel = '';
 
   const getBtnText = (action, hasPlayIcon = false) => {
     const play = hasPlayIcon ? '▶ ' : '';
@@ -17,12 +18,13 @@
   };
 
   const getStatusText = (status) => {
+    const profileSuffix = activeProfileLabel ? ` (${activeProfileLabel})` : '';
     if (currentLang === 'ar') {
       if (status === 'opening') return 'جارِ الفتح...';
       if (status === 'opened') return 'تم الفتح ✓';
       if (status === 'saving') return 'جارِ الحفظ...';
-      if (status === 'saved') return 'تم الحفظ بنجاح ✓';
-      if (status === 'saved_short') return 'تم الحفظ!';
+      if (status === 'saved') return `تم الحفظ بنجاح${profileSuffix} ✓`;
+      if (status === 'saved_short') return `تم الحفظ${profileSuffix}!`;
       if (status === 'loading') return 'جارِ البحث...';
       if (status === 'error') return 'خطأ';
       if (status === 'failed') return 'فشل';
@@ -30,8 +32,8 @@
     if (status === 'opening') return 'Opening...';
     if (status === 'opened') return 'Opened ✓';
     if (status === 'saving') return 'Saving...';
-    if (status === 'saved') return 'Saved to Stremio ✓';
-    if (status === 'saved_short') return 'Saved!';
+    if (status === 'saved') return `Saved to Stremio${profileSuffix} ✓`;
+    if (status === 'saved_short') return `Saved${profileSuffix}!`;
     if (status === 'loading') return 'Loading...';
     if (status === 'error') return 'Error';
     if (status === 'failed') return 'Failed';
@@ -91,17 +93,27 @@
     trakt: {
       match: () => hostname.includes('trakt.tv') && (window.location.href.includes('/movies/') || window.location.href.includes('/shows/')),
       inject: injectTrakt
+    },
+    tvt: {
+      match: () => (hostname === 'tvt.watch' || hostname.endsWith('.tvt.watch')) &&
+        /\/(show|movie)\/\d+/.test(window.location.pathname),
+      inject: injectTVT
     }
   };
 
   // ==================== Main Init ====================
 
   async function init() {
-    if (document.getElementById('stremio-hub-btn') || document.getElementById('stremio-google-btn')) return;
+    const existingBtn = document.getElementById('stremio-hub-btn');
+    if (existingBtn && existingBtn.dataset.tvtPath && existingBtn.dataset.tvtPath !== window.location.pathname) {
+      existingBtn.remove();
+    } else if (existingBtn || document.getElementById('stremio-google-btn')) {
+      return;
+    }
 
     let stored;
     try {
-      stored = await chrome.storage.local.get(['sitesEnabled', 'siteActions', 'language']);
+      stored = await chrome.storage.local.get(['sitesEnabled', 'siteActions', 'language', 'stremio_auth']);
     } catch (err) {
       if (err.message && err.message.includes('Extension context invalidated')) {
         console.warn('StremioHub: Extension context invalidated. Please reload the page.');
@@ -113,12 +125,16 @@
     }
 
     currentLang = stored.language || 'ar';
+    const auth = stored.stremio_auth;
+    activeProfileLabel = (auth && Array.isArray(auth.profiles) && auth.profiles.length > 1 && auth.profileName)
+      ? auth.profileName
+      : '';
     if (currentLang === 'ar') injectFontsIfNeeded();
     const sitesEnabled = stored.sitesEnabled || {
-      google: true, letterboxd: true, imdb: true, tmdb: true, rt: true, metacritic: true, trakt: true
+      google: true, letterboxd: true, imdb: true, tmdb: true, rt: true, metacritic: true, trakt: true, tvt: true
     };
     const siteActions = stored.siteActions || {
-      google: 'save', letterboxd: 'save', imdb: 'save', tmdb: 'save', rt: 'save', metacritic: 'save', trakt: 'save'
+      google: 'save', letterboxd: 'save', imdb: 'save', tmdb: 'save', rt: 'save', metacritic: 'save', trakt: 'save', tvt: 'save'
     };
 
     for (const [key, detector] of Object.entries(detectors)) {
@@ -902,6 +918,156 @@
     titleEl.appendChild(stremioButton);
   }
 
+  // ==================== tvt.watch ====================
+
+  function injectTVT(action = 'save') {
+    if (document.getElementById('stremio-hub-btn')) return;
+
+    const currentPath = window.location.pathname;
+    const match = currentPath.match(/\/(show|movie)\/(\d+)/);
+    if (!match) return;
+
+    const type = match[1] === 'movie' ? 'movie' : 'series';
+    const tmdbId = match[2];
+
+    const titleEl =
+      document.querySelector('.title-head h1') ||
+      document.querySelector('h1.visually-hidden, h1');
+    const logoAlt = document.querySelector('.title-head img.title-logo')?.getAttribute('alt')?.trim();
+    const ogTitle = document.querySelector('meta[property="og:title"]')?.content?.split('·')?.[0]?.trim();
+    const title = titleEl?.textContent?.trim() || logoAlt || ogTitle;
+    if (!title) return;
+
+    const year = document.querySelector('.title-meta .meta-line')?.textContent?.match(/\b(19\d{2}|20\d{2})\b/)?.[1] || '';
+    const poster = document.querySelector('.poster-hero img')?.src || '';
+
+    const actionsContainer = document.querySelector('.title-head .title-actions');
+    const fallbackTarget = document.querySelector('.title-head .title-meta') || document.querySelector('.title-head');
+    if (!actionsContainer && !fallbackTarget) return;
+
+    const iconUrl = chrome.runtime.getURL('icons/stremio-icon.png');
+    const btnText = getBtnText(action);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'stremio-hub-btn';
+    btn.dataset.tvtPath = currentPath;
+    btn.className = 'btn btn-glass btn-lg';
+    if (currentLang === 'ar') btn.classList.add('stremio-ar');
+    btn.title = btnText;
+    btn.setAttribute('aria-label', `${btnText} - ${title}`);
+
+    btn.style.cssText = `
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-color: rgba(145, 109, 213, 0.45);
+      background: rgba(145, 109, 213, 0.14);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    `;
+    btn.innerHTML = `
+      <img src="${iconUrl}" alt="Stremio" style="width: 19px; height: 19px; border-radius: 5px; object-fit: cover;">
+      <span class="stremio-tvt-label">${btnText}</span>
+    `;
+
+    btn.addEventListener('mouseenter', () => {
+      btn.style.background = 'rgba(145, 109, 213, 0.28)';
+      btn.style.borderColor = 'rgba(167, 139, 250, 0.75)';
+    });
+    btn.addEventListener('mouseleave', () => {
+      if (!btn.dataset.stateColor) {
+        btn.style.background = 'rgba(145, 109, 213, 0.14)';
+        btn.style.borderColor = 'rgba(145, 109, 213, 0.45)';
+      }
+    });
+
+    const labelSpan = btn.querySelector('.stremio-tvt-label');
+
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const resetVisual = () => {
+        setTimeout(() => {
+          delete btn.dataset.stateColor;
+          labelSpan.textContent = btnText;
+          labelSpan.style.color = '#fff';
+          btn.style.borderColor = 'rgba(145, 109, 213, 0.45)';
+          btn.style.background = 'rgba(145, 109, 213, 0.14)';
+        }, 3000);
+      };
+
+      if (action === 'open') {
+        labelSpan.textContent = getStatusText('opening');
+        chrome.runtime.sendMessage({
+          type: 'OPEN_IN_STREMIO_DIRECT',
+          query: title,
+          year,
+          mediaType: type,
+          tmdbId
+        }, (res) => {
+          if (res && res.success) {
+            if (res.itemMeta && typeof showStremioHubToast === 'function') showStremioHubToast(res.itemMeta);
+            labelSpan.textContent = getStatusText('opened');
+          } else {
+            labelSpan.textContent = getStatusText('failed');
+          }
+          resetVisual();
+        });
+        return;
+      }
+
+      const stored = await chrome.storage.local.get('autoSave');
+      const autoSave = stored.autoSave !== false;
+
+      if (autoSave) {
+        labelSpan.textContent = getStatusText('saving');
+        chrome.runtime.sendMessage({
+          type: 'ADD_TO_LIBRARY',
+          query: title,
+          year,
+          mediaType: type,
+          tmdbId,
+          poster
+        }, (res) => {
+          if (res && res.success) {
+            if (res.itemMeta && typeof showStremioHubToast === 'function') showStremioHubToast(res.itemMeta);
+            btn.dataset.stateColor = 'success';
+            labelSpan.textContent = getStatusText('saved');
+            labelSpan.style.color = '#34d399';
+            btn.style.borderColor = '#34d399';
+          } else {
+            btn.dataset.stateColor = 'error';
+            labelSpan.textContent = getStatusText('failed');
+            labelSpan.style.color = '#f87171';
+            btn.style.borderColor = '#f87171';
+          }
+          resetVisual();
+        });
+      } else {
+        labelSpan.textContent = getStatusText('loading');
+        chrome.runtime.sendMessage({
+          type: 'SEARCH_IN_POPUP',
+          query: title,
+          year,
+          mediaType: type
+        });
+        resetVisual();
+      }
+    });
+
+    if (actionsContainer) {
+      actionsContainer.appendChild(btn);
+    } else {
+      fallbackTarget.after(btn);
+    }
+  }
+
   // ==================== Standard Button Factory ====================
 
   function insertStremioButton(targetEl, title, year, type, position, action = 'save') {
@@ -1049,8 +1215,14 @@
   // Observer for dynamically loaded content (specifically useful for Google Search and SPAs)
   let observerTimer = null;
   const observer = new MutationObserver(() => {
-    // If button already exists, skip
-    if (document.getElementById('stremio-hub-btn') || document.getElementById('stremio-google-btn')) return;
+    // If button already exists for the current route, skip
+    const existingBtn = document.getElementById('stremio-hub-btn');
+    if (
+      (existingBtn && (!existingBtn.dataset.tvtPath || existingBtn.dataset.tvtPath === window.location.pathname)) ||
+      document.getElementById('stremio-google-btn')
+    ) {
+      return;
+    }
     // Debounce: wait 150ms to batch rapid DOM mutations before re-injecting
     clearTimeout(observerTimer);
     observerTimer = setTimeout(init, 150);
@@ -1060,7 +1232,7 @@
 
   // Disconnect the observer after 10 seconds for static sites to save resources.
   // Keep it running for SPAs (like Metacritic, TMDB, Letterboxd) to handle client-side navigation.
-  const isSPA = hostname.includes('metacritic.com') || hostname.includes('themoviedb.org') || hostname.includes('letterboxd.com') || hostname.includes('rottentomatoes.com') || hostname.includes('trakt.tv');
+  const isSPA = hostname.includes('metacritic.com') || hostname.includes('themoviedb.org') || hostname.includes('letterboxd.com') || hostname.includes('rottentomatoes.com') || hostname.includes('trakt.tv') || hostname.includes('tvt.watch');
   if (!isSPA) {
     setTimeout(() => observer.disconnect(), 10000);
   }
@@ -1071,7 +1243,8 @@
     chrome.storage.local.get({
       toastEnabled: true,
       toastPosition: 'bottom-right',
-      language: 'ar'
+      language: 'ar',
+      stremio_auth: null
     }, (settings) => {
       if (settings.toastEnabled === false) return;
 
@@ -1135,7 +1308,13 @@
         }
 
         const isAr = settings.language === 'ar';
-        const successMsg = isAr ? 'تم الحفظ بنجاح' : 'Saved successfully';
+        const auth = settings.stremio_auth;
+        const profName = (auth && Array.isArray(auth.profiles) && auth.profiles.length > 1 && auth.profileName)
+          ? auth.profileName
+          : '';
+        const successMsg = isAr
+          ? (profName ? `تم الحفظ في (${profName})` : 'تم الحفظ بنجاح')
+          : (profName ? `Saved to ${profName}` : 'Saved successfully');
         const unknownTitle = isAr ? 'عنوان غير معروف' : 'Unknown title';
 
         // Add styles for the toast inside the shadow root

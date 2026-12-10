@@ -24,10 +24,10 @@
     STYLE_ID:       'sh-custom-styles'
   };
 
-  // ── Stremio Web يستخدم hash routing: /#/detail/{type}/{imdbId} ──
+  // ── Stremio Web يستخدم hash routing: /#/detail/{type}/{imdbId} أو /#/metadetails/{type}/{imdbId} ──
   function parseCurrentPage() {
     const url = window.location.href;
-    const match = url.match(/\/detail\/(movie|series)\/(tt\d+)/);
+    const match = url.match(/\/(?:detail|metadetails)\/(movie|series)\/(tt\d+)/);
     if (!match) return null;
     return { type: match[1], imdbId: match[2] };
   }
@@ -82,16 +82,21 @@
   }
 
   // ── محاولة إيجاد عنصر مناسب في DOM Stremio لزرع التقييمات ──
-  // الأولوية لزر IMDb، وإذا لم يوجد نبحث عن سنة الإصدار أو مدة العرض
+  // الأولوية لزر IMDb، وإذا لم يوجد نبحث عن حاوية Facts (v6.1+) أو سنة الإصدار/المدة
   const ANCHOR_SELECTORS = [
+    '[class*="hero-"] a[href*="imdb.com/title"]',
     'a[href*="imdb.com/title"]',
+    '[class*="hero-"] a[class*="imdb-"]',
+    '[class*="facts-"] [class*="imdb-"]',
     'a[class*="imdb-button-container"]',
-    // Fallbacks في حال لم يكن للعمل تقييم IMDb في ستريميو
+    // Fallbacks لـ Stremio Web v6.1+ (صفحة التفاصيل / الحلقات)
+    '[class*="hero-"] [class*="facts-"] > :last-child',
+    '[class*="facts-"] > :last-child',
+    '[class*="facts-"]',
+    // Fallbacks قديمة في حال لم يكن للعمل تقييم IMDb
     '[class*="release-info-label"]',
     '[class*="runtime-label"]',
     '[class*="runtime-release-info-container"] > :last-child',
-    
-    // Selectors احتياطية قديمة
     '[class*="MetaDetails-module"] [class*="imdb"]',
     '[class*="MetaDetails"] [class*="imdb"]',
     '[class*="meta-info"] [class*="imdb"]',
@@ -161,8 +166,12 @@
     host.style.cssText = 'display:inline-flex;align-items:center;vertical-align:middle;';
     const shadow = host.attachShadow({ mode: 'closed' });
 
-    // إدراج بجانب شارة IMDb
-    anchor.after(host);
+    // إدراج بجانب شارة IMDb أو داخل حاوية facts إذا طوبقت مباشرة
+    if (typeof anchor.className === 'string' && anchor.className.includes('facts-')) {
+      anchor.appendChild(host);
+    } else {
+      anchor.after(host);
+    }
 
     // عرض skeleton أثناء التحميل
     renderSkeleton(shadow);
@@ -285,7 +294,8 @@
           align-items: center;
           gap: 5px;
           margin-inline-start: 10px;
-          flex-wrap: nowrap;
+          flex-wrap: wrap;
+          max-width: 100%;
         }
         .label {
           font-size: 10px;
@@ -410,31 +420,32 @@
 
     if (accent) {
       css += `
+        /* متغيرات اللون المميز في Stremio Web v6.1+ */
+        html:root, html[data-color-scheme] {
+          --accent-color: ${accent} !important;
+          --accent-background-color: ${accent} !important;
+          --outer-glow: 0px 0px 15px color-mix(in srgb, ${accent} 37%, transparent) !important;
+        }
+
         /* إصلاح الألوان المميزة للروابط والنصوص والأيقونات المحددة */
-        .selected, .selected > svg, .selected .label-BCz2f,
-        .see-all-container-MoOtW, .see-all-container-MoOtW > svg, .see-all-container-MoOtW .label-bytni,
+        .selected, .selected > svg,
+        [class*="nav-tab-button-container"].selected,
+        [class*="nav-tab-button-container"].selected svg,
         a[class*="link-"]:not([class*="link-container"]),
-        .label-PJvSJ {
+        [class*="see-all-"]:not([class*="container"]) {
           color: ${accent} !important;
           fill: ${accent} !important;
         }
-        
-        .selected > svg path, .see-all-container-MoOtW > svg path {
+
+        .selected > svg path {
           stroke: ${accent} !important;
         }
-        
-        /* الأزرار الرئيسية في الموقع (مثل صفحة Login و Authenticate) */
-        .button:not([class*="disabled"]) {
-          background-color: ${accent} !important;
-          border-color: ${accent} !important;
-          color: #ffffff !important;
-        }
-        
-        /* إصلاح ألوان الحواف (Borders) للقوائم المنسدلة وتبويبات الإعدادات والقوائم الجانبية */
+
+        /* إصلاح ألوان الحواف (Borders) للقوائم المنسدلة وتبويبات الإعدادات وحقول البحث */
         .selected,
-        .button-DNmYL[class*="selected-"],
         [class*="multiselect"],
-        [class*="search-input"]:focus-within {
+        [class*="search-input"]:focus-within,
+        [class*="text-input"]:focus-within {
           border-color: ${accent} !important;
         }
 
@@ -442,22 +453,31 @@
         *:focus-visible, *:focus {
           outline-color: ${accent} !important;
         }
-
       `;
     }
 
     if (oled) {
       css += `
+        /* متغيرات OLED لـ Stremio Web v6.1+ (يشمل Board Spotlight وDetails وModals) */
+        html:root, html[data-color-scheme] {
+          --background-color-primary: #000000 !important;
+          --background-color-secondary: #000000 !important;
+          --modal-background-color: #08080a !important;
+          --overlay-background-color: rgba(0, 0, 0, 0.82) !important;
+        }
+
         /* وضع OLED للون أسود عميق */
-        html, body, #app, 
-        div[class*="routes-container"], 
-        div[class*="route-container"], 
-        div[class*="board-container"], 
-        div[class*="nav-bars-container"], 
-        div[class*="main-nav-bars-container"] nav[class*="nav-bar-container"], 
-        div[class*="nav-content-container"],
-        div[class*="settings-container"],
+        html, body, #app,
+        div[class*="routes-container"],
+        div[class*="route-container"],
+        div[class*="board-container"],
+        div[class*="discover-container"],
         div[class*="library-container"],
+        div[class*="settings-container"],
+        div[class*="user-profiles-container"],
+        div[class*="nav-bars-container"],
+        div[class*="main-nav-bars-container"] nav[class*="nav-bar-container"],
+        div[class*="nav-content-container"],
         div[class*="menu-container"]:not([class*="control-bar"]),
         div[class*="nav-menu-container"]:not([class*="control-bar"]),
         div[class*="modal-container"],

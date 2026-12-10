@@ -1,10 +1,10 @@
-// modules/stremio-api.js — Stremio API wrapper
+// modules/stremio-api.js — Unified Stremio API wrapper (shared by background.js & popup.js)
 
 const BASE_URL = 'https://api.strem.io/api';
 
 export const StremioAPI = {
   /**
-   * تسجيل الدخول — يرجع { authKey, email, id }
+   * تسجيل الدخول — يرجع { authKey, masterKey, email, userId, parentId, user }
    */
   async login(email, password) {
     const res = await fetch(`${BASE_URL}/login`, {
@@ -18,13 +18,90 @@ export const StremioAPI = {
       throw new Error(errMsg);
     }
     if (data.result?.authKey) {
+      const user = data.result.user || null;
       return {
         authKey: data.result.authKey,
-        email: data.result.email,
-        userId: data.result._id || data.result.id
+        masterKey: data.result.authKey,
+        email: user?.email || data.result.email || email,
+        userId: user?._id || data.result._id || data.result.id || null,
+        parentId: user?.parent_id || null,
+        user
       };
     }
     return null;
+  },
+
+  /**
+   * جلب بيانات المستخدم والبروفايلات
+   */
+  async getUser(authKey) {
+    const res = await fetch(`${BASE_URL}/getUser`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ type: 'GetUser', authKey })
+    });
+    const data = await res.json();
+    if (data.error) {
+      const errMsg = typeof data.error === 'string' ? data.error : (data.error.message || 'Failed to fetch user');
+      throw new Error(errMsg);
+    }
+    return data.result || null;
+  },
+
+  /**
+   * التبديل إلى بروفايل محدد والحصول على authKey خاص به
+   */
+  async authenticateProfile(masterAuthKey, profileId, pin = '') {
+    const res = await fetch(`${BASE_URL}/premiumPrefs/authenticateProfile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({
+        type: 'AuthenticateProfile',
+        authKey: masterAuthKey,
+        profileId,
+        pin: pin || ''
+      })
+    });
+    const data = await res.json();
+    if (data.error) {
+      const errMsg = typeof data.error === 'string' ? data.error : (data.error.message || 'Profile authentication failed');
+      throw new Error(errMsg);
+    }
+    if (data.result?.authKey) {
+      return {
+        authKey: data.result.authKey,
+        user: data.result.user || null
+      };
+    }
+    throw new Error('Profile authentication failed');
+  },
+
+  /**
+   * استخراج قائمة البروفايلات المرتبة من كائن المستخدم
+   */
+  parseUserProfiles(user) {
+    const prefs = user?.premiumPrefs || user?.premium_prefs;
+    const map = prefs?.userProfiles || prefs?.user_profiles;
+    if (!map || typeof map !== 'object') return [];
+    const currentId = user._id;
+    const masterId = user.parent_id || user._id;
+
+    return Object.entries(map)
+      .map(([id, pd]) => ({
+        id,
+        name: pd?.name || 'Profile',
+        hasPin: Boolean(pd?.hasPin),
+        canManageAddons: pd?.canManageAddons !== false,
+        locked: Boolean(pd?.locked),
+        avatar: typeof pd?.avatar === 'number' ? pd.avatar : null,
+        gravatar: pd?.gravatar || null,
+        isMaster: id === masterId,
+        selected: id === currentId
+      }))
+      .sort((a, b) => {
+        if (a.isMaster !== b.isMaster) return a.isMaster ? -1 : 1;
+        return a.id.localeCompare(b.id);
+      });
   },
 
   /**
@@ -42,8 +119,44 @@ export const StremioAPI = {
       })
     });
     const data = await res.json();
-    if (data.error) throw new Error(data.error);
+    if (data.error) {
+      const errMsg = typeof data.error === 'string' ? data.error : (data.error.message || 'Failed to fetch library');
+      throw new Error(errMsg);
+    }
     return data.result || [];
+  },
+
+  /**
+   * جلب الإضافات المثبتة
+   */
+  async getAddons(authKey) {
+    const res = await fetch(`${BASE_URL}/addonCollectionGet`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ authKey, update: true })
+    });
+    const data = await res.json();
+    if (data.error) {
+      const errMsg = typeof data.error === 'string' ? data.error : (data.error.message || 'Failed to fetch addons');
+      throw new Error(errMsg);
+    }
+    return data.result?.addons || [];
+  },
+
+  /**
+   * حفظ قائمة الإضافات
+   */
+  async setAddons(authKey, addons) {
+    const res = await fetch(`${BASE_URL}/addonCollectionSet`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ authKey, addons })
+    });
+    const data = await res.json();
+    if (data.error) {
+      throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
+    }
+    return true;
   },
 
   /**
@@ -59,8 +172,8 @@ export const StremioAPI = {
       _id: imdbId,
       id: imdbId,
       imdb_id: imdbId,
-      name: name,
-      type: type,
+      name,
+      type,
       poster: itemMeta.poster || '',
       posterShape: 'poster',
       background: itemMeta.background || '',
@@ -119,29 +232,34 @@ export const StremioAPI = {
   },
 
   /**
-   * وضع علامة "تم المشاهدة"
+   * تبديل حالة "تمت المشاهدة"
    */
-  async markAsWatched(authKey, itemId, duration) {
+  async markAsWatched(authKey, libraryItem) {
+    const currentState = libraryItem.state || {};
+    const isWatched = (currentState.timesWatched || 0) > 0;
+    const newTimesWatched = isWatched ? 0 : 1;
+
+    const payloadItem = {
+      ...libraryItem,
+      _mtime: new Date().toISOString(),
+      state: {
+        ...currentState,
+        lastWatched: new Date().toISOString(),
+        timesWatched: newTimesWatched,
+        watched: null
+      }
+    };
+
     const res = await fetch(`${BASE_URL}/datastorePut`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({
         authKey,
         collection: 'libraryItem',
-        changes: [{
-          _id: itemId,
-          state: {
-            timeOffset: duration || 9999,
-            duration: duration || 9999,
-            watched: true,
-            lastWatched: new Date().toISOString(),
-            noNotif: true
-          },
-          _mtime: new Date().toISOString()
-        }]
+        changes: [payloadItem]
       })
     });
-    return res.ok;
+    return { ok: res.ok, isWatched: newTimesWatched > 0 };
   },
 
   /**
@@ -172,5 +290,39 @@ export const StremioAPI = {
     const data = await res.json();
     if (data.error) throw new Error(data.error.message);
     return true;
+  },
+
+  /**
+   * مسح التقدم من "قيد المشاهدة"
+   */
+  async clearProgress(authKey, libraryItem) {
+    const payloadItem = {
+      ...libraryItem,
+      _mtime: new Date().toISOString(),
+      state: {
+        ...(libraryItem.state || {}),
+        timeOffset: 0,
+        timeWatched: 0,
+        overallTimeWatched: 0,
+        video_id: null,
+        lastWatched: new Date().toISOString()
+      }
+    };
+
+    if (libraryItem.temp) {
+      payloadItem.removed = true;
+      payloadItem.temp = false;
+    }
+
+    const res = await fetch(`${BASE_URL}/datastorePut`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({
+        authKey,
+        collection: 'libraryItem',
+        changes: [payloadItem]
+      })
+    });
+    return res.ok;
   }
 };

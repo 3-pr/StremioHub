@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "1.5.0",
+  "version": "1.7.0",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "icons": {
@@ -27,11 +27,14 @@
     "https://www.letterboxd.com/*",
     "https://www.imdb.com/*",
     "https://www.themoviedb.org/*",
+    "https://api.themoviedb.org/*",
+    "https://image.tmdb.org/*",
     "https://www.rottentomatoes.com/*",
     "https://www.metacritic.com/*",
     "https://www.google.com/search*",
     "https://trakt.tv/*",
     "https://*.trakt.tv/*",
+    "https://tvt.watch/*",
     "https://mdblist.com/*",
     "https://api.mdblist.com/*",
     "https://publicmetadb.com/*",
@@ -55,7 +58,11 @@
         "*://trakt.tv/movies/*",
         "*://trakt.tv/shows/*",
         "*://*.trakt.tv/movies/*",
-        "*://*.trakt.tv/shows/*"
+        "*://*.trakt.tv/shows/*",
+        "*://tvt.watch/show/*",
+        "*://tvt.watch/movie/*",
+        "*://tvt.watch/*/show/*",
+        "*://tvt.watch/*/movie/*"
       ],
       "js": [
         "content.js"

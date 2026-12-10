@@ -10,7 +10,7 @@
   <p>
     <a href="README_AR.md">🇸🇦 Read in Arabic (اقرأ بالعربية)</a>
   </p>
-  <img src="https://img.shields.io/badge/version-1.5.0-8b5cf6?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.7.0-8b5cf6?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/chrome-MV3-4285F4?style=flat-square&logo=googlechrome" alt="Chrome MV3">
   <img src="https://img.shields.io/badge/firefox-MV3-FF7139?style=flat-square&logo=firefox" alt="Firefox MV3">
 </div>

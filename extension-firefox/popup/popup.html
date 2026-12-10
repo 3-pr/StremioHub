@@ -116,7 +116,13 @@
             <div class="account-info">
               <h3 class="account-title" data-i18n="account_title">حساب Stremio</h3>
               <p id="settings-user-email" class="account-email" data-i18n="loading">جاري التحميل...</p>
+              <span id="settings-active-profile-badge" class="profile-badge-inline hidden"></span>
             </div>
+          </div>
+
+          <div id="settings-profiles-section" class="settings-profiles-section hidden">
+            <div class="settings-profiles-title" data-i18n="profiles_title">البروفايلات</div>
+            <div id="settings-profiles-list" class="settings-profiles-list"></div>
           </div>
           
           <div class="account-stats">
@@ -198,6 +204,60 @@
               <option value="web" data-i18n="open_web">Stremio Web (المتصفح)</option>
               <option value="app" data-i18n="open_app">تطبيق Stremio</option>
             </select>
+          </div>
+
+          <!-- TMDB API Integration Card -->
+          <div class="setting-card" id="sh-tmdb-settings-card" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="setting-info" style="flex:1;min-width:190px;">
+                <h4 data-i18n="tmdb_key_title">مفتاح TMDB API (اختياري)</h4>
+                <p data-i18n="tmdb_key_desc">
+                  يفعّل تقويم TMDB الاستكشافي، الوصف العربي، الاستوديوهات، والأعمال المشابهة.
+                  <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:var(--accent-light)">احصل على مفتاح مجاني</a>
+                </p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="password"
+                  id="setting-tmdb-key"
+                  class="size-select-modern"
+                  data-i18n-placeholder="tmdb_key_placeholder"
+                  placeholder="TMDB API Key أو Read Token..."
+                  style="width:185px;font-size:12px;direction:ltr;">
+                <button id="sh-test-tmdb" class="addon-action-btn backup-btn" data-i18n="test_api_btn">اختبار</button>
+              </div>
+            </div>
+            <div id="sh-tmdb-test-result" style="display:none;padding:7px 10px;border-radius:8px;font-size:11.5px;"></div>
+          </div>
+
+          <div class="setting-card addon-backup-card" id="ext-backup-card">
+            <div class="setting-info">
+              <h4 data-i18n="ext_backup_title">النسخ الاحتياطي لإعدادات الإضافة</h4>
+              <p data-i18n="ext_backup_desc">تصدير أو استيراد جميع تفضيلات StremioHub (الثيم، المواقع، الخطوط، ومفاتيح التقييم) بدون بيانات تسجيل الدخول.</p>
+            </div>
+            <div class="addon-backup-btns">
+              <button id="ext-export-settings-btn" class="addon-action-btn backup-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="ext_export_btn">تصدير الإعدادات</span>
+              </button>
+              <label class="addon-action-btn restore-btn" for="ext-import-settings-input">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span data-i18n="ext_import_btn">استيراد الإعدادات</span>
+              </label>
+              <input type="file" id="ext-import-settings-input" accept=".json" style="display:none;">
+            </div>
+          </div>
+
+          <div class="setting-card" id="settings-whats-new-card">
+            <div class="setting-info">
+              <h4 data-i18n="settings_wn_title">جولة ما الجديد في التحديث</h4>
+              <p data-i18n="settings_wn_desc">استعرض شرح الميزات الجديدة وأبرز تحسينات هذا الإصدار في أي وقت.</p>
+            </div>
+            <button type="button" id="settings-whats-new-btn" class="addon-action-btn backup-btn" style="flex-shrink:0;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>
+              </svg>
+              <span data-i18n="settings_wn_btn">عرض المزايا</span>
+            </button>
           </div>
 
 
@@ -383,6 +443,17 @@
                       class="slider"></span></label>
                 </div>
               </div>
+              <div class="site-toggle">
+                <span>tvt.watch</span>
+                <div class="site-controls">
+                  <select id="action-tvt" class="site-action-select">
+                    <option value="save" data-i18n="action_save">حفظ</option>
+                    <option value="open" data-i18n="action_open">فتح</option>
+                  </select>
+                  <label class="toggle-switch"><input type="checkbox" id="site-tvt" checked><span
+                      class="slider"></span></label>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -394,6 +465,12 @@
           <div class="addon-warning-banner" id="addon-warning-banner">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span data-i18n="addon_warning">هذا القسم يُعدّل إعدادات Stremio مباشرةً. يُنصح بعمل نسخة احتياطية قبل أي تعديل.</span>
+          </div>
+
+          <!-- Profile Restricted Banner -->
+          <div class="addon-restricted-banner hidden" id="addon-profile-restricted-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="addon_restricted_msg">هذا البروفايل لا يملك صلاحية تعديل الإضافات. بدّل إلى البروفايل الرئيسي لتعديلها.</span>
           </div>
 
           <!-- ==================== Addon Update Checker ==================== -->
@@ -794,9 +871,16 @@
           <button class="tab-btn active" data-tab="movies" data-i18n="tab_movies">Movies</button>
           <button class="tab-btn" data-tab="series" data-i18n="tab_series">Series</button>
           <button class="tab-btn" data-tab="continue" data-i18n="tab_continue">Continue</button>
+          <button class="tab-btn" data-tab="upcoming" data-i18n="tab_upcoming">القادم</button>
         </nav>
 
         <div class="header-actions">
+          <button id="whats-new-header-btn" class="icon-btn whats-new-icon-btn hidden" title="ما الجديد" data-i18n-title="whats_new_btn_title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>
+            </svg>
+            <span class="wn-sparkle-dot"></span>
+          </button>
           <button id="refresh-btn" class="icon-btn" title="تحديث" data-i18n-title="refresh_btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -838,15 +922,25 @@
             <button class="sort-btn active" data-sort="lastwatched" data-i18n="sort_last_watched">آخر مشاهدة</button>
             <button class="sort-btn" data-sort="name" data-i18n="sort_alphabetical">A-Z</button>
             <button class="sort-btn" data-sort="namereverse" data-i18n="sort_alphabetical_reverse">Z-A</button>
+            <button class="sort-btn" data-sort="rating" data-i18n="sort_rating">التقييم</button>
+            <button class="sort-btn" data-sort="year" data-i18n="sort_year">السنة</button>
           </div>
         </div>
-        <div class="local-filter">
-          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-          <input type="text" id="local-filter-input" placeholder="Filter..." data-i18n-placeholder="filter_placeholder">
+        <div class="subheader-filters-row">
+          <select id="filter-genre-select" class="subheader-select" aria-label="Genre filter">
+            <option value="all" data-i18n="filter_all_genres">كل التصنيفات</option>
+          </select>
+          <select id="filter-year-select" class="subheader-select" aria-label="Year filter">
+            <option value="all" data-i18n="filter_all_years">كل السنوات</option>
+          </select>
+          <div class="local-filter">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input type="text" id="local-filter-input" placeholder="Filter..." data-i18n-placeholder="filter_placeholder">
+          </div>
         </div>
       </div>
 
@@ -860,6 +954,102 @@
         </div>
         <div id="tab-continue" class="tab-content hidden">
           <div id="continue-list" class="items-grid"></div>
+        </div>
+        <div id="tab-upcoming" class="tab-content hidden">
+          <div class="upcoming-source-bar" id="upcoming-source-bar">
+            <div class="upcoming-source-switch">
+              <button type="button" class="upcoming-source-btn active" data-upcoming-source="library" data-i18n="upcoming_src_library">مكتبتي</button>
+              <button type="button" class="upcoming-source-btn" data-upcoming-source="tmdb" data-i18n="upcoming_src_tmdb">استكشاف TMDB</button>
+            </div>
+            <button type="button" id="upcoming-tmdb-customize-btn" class="upcoming-customize-btn hidden">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span data-i18n="tmdb_cal_customize">تخصيص</span>
+              <span id="upcoming-tmdb-filter-dot" class="upcoming-filter-dot hidden"></span>
+            </button>
+          </div>
+
+          <div id="upcoming-tmdb-filters-panel" class="upcoming-tmdb-filters-panel hidden">
+            <div class="tmdb-filters-grid">
+              <label class="tmdb-filter-field">
+                <span data-i18n="tmdb_cal_type_label">النوع</span>
+                <select id="tmdb-cal-type" class="subheader-select">
+                  <option value="all" data-i18n="tmdb_cal_type_all">الكل (أفلام ومسلسلات)</option>
+                  <option value="tv" data-i18n="tmdb_cal_type_tv">مسلسلات فقط</option>
+                  <option value="movie" data-i18n="tmdb_cal_type_movie">أفلام فقط</option>
+                </select>
+              </label>
+
+              <label class="tmdb-filter-field">
+                <span data-i18n="tmdb_cal_days_label">الفترة القادمة</span>
+                <select id="tmdb-cal-days" class="subheader-select">
+                  <option value="7" data-i18n="tmdb_cal_days_7">7 أيام</option>
+                  <option value="14" data-i18n="tmdb_cal_days_14">14 يوماً</option>
+                  <option value="30" selected data-i18n="tmdb_cal_days_30">30 يوماً</option>
+                  <option value="60" data-i18n="tmdb_cal_days_60">60 يوماً</option>
+                </select>
+              </label>
+
+              <label class="tmdb-filter-field">
+                <span data-i18n="tmdb_cal_genre_label">التصنيف</span>
+                <select id="tmdb-cal-genre" class="subheader-select">
+                  <option value="all" data-i18n="filter_all_genres">كل التصنيفات</option>
+                  <option value="action" data-i18n="tmdb_genre_action">أكشن ومغامرة</option>
+                  <option value="drama" data-i18n="tmdb_genre_drama">دراما</option>
+                  <option value="comedy" data-i18n="tmdb_genre_comedy">كوميديا</option>
+                  <option value="animation" data-i18n="tmdb_genre_animation">أنمي ورسوم متحركة</option>
+                  <option value="scifi" data-i18n="tmdb_genre_scifi">خيال علمي وفانتازيا</option>
+                  <option value="crime" data-i18n="tmdb_genre_crime">جريمة</option>
+                  <option value="mystery" data-i18n="tmdb_genre_mystery">غموض</option>
+                  <option value="horror" data-i18n="tmdb_genre_horror">رعب</option>
+                  <option value="romance" data-i18n="tmdb_genre_romance">رومانسي</option>
+                  <option value="documentary" data-i18n="tmdb_genre_doc">وثائقي</option>
+                </select>
+              </label>
+
+              <label class="tmdb-filter-field">
+                <span data-i18n="tmdb_cal_lang_label">اللغة الأصلية</span>
+                <select id="tmdb-cal-lang" class="subheader-select">
+                  <option value="all" data-i18n="tmdb_cal_lang_all">جميع اللغات</option>
+                  <option value="en" data-i18n="tmdb_lang_en">الإنجليزية</option>
+                  <option value="ar" data-i18n="tmdb_lang_ar">العربية</option>
+                  <option value="ja" data-i18n="tmdb_lang_ja">اليابانية (أنمي)</option>
+                  <option value="ko" data-i18n="tmdb_lang_ko">الكورية</option>
+                  <option value="tr" data-i18n="tmdb_lang_tr">التركية</option>
+                  <option value="es" data-i18n="tmdb_lang_es">الإسبانية</option>
+                </select>
+              </label>
+
+              <label class="tmdb-filter-field">
+                <span data-i18n="tmdb_cal_rating_label">الحد الأدنى للتقييم</span>
+                <select id="tmdb-cal-rating" class="subheader-select">
+                  <option value="0" data-i18n="tmdb_cal_rating_all">كل التقييمات</option>
+                  <option value="6">★ 6.0+</option>
+                  <option value="7">★ 7.0+</option>
+                  <option value="8">★ 8.0+</option>
+                </select>
+              </label>
+
+              <div class="tmdb-filter-actions">
+                <button type="button" id="tmdb-cal-reset-btn" class="tmdb-link-btn" data-i18n="tmdb_cal_reset">إعادة التعيين</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="upcoming-tmdb-setup" class="tmdb-setup-card hidden">
+            <div class="tmdb-setup-badge">TMDB</div>
+            <h4 data-i18n="upcoming_tmdb_setup_title">تفعيل تقويم استكشاف TMDB والمميزات التفصيلية</h4>
+            <p data-i18n="upcoming_tmdb_setup_desc">أضف مفتاح TMDB المجاني لعرض الحلقات والأفلام القادمة من TMDB، بالإضافة للوصف العربي، الاستوديوهات، والأعمال المشابهة.</p>
+            <div class="tmdb-setup-input-row">
+              <input type="password" id="upcoming-tmdb-key-input" class="size-select-modern" data-i18n-placeholder="tmdb_key_placeholder" placeholder="أدخل مفتاح TMDB هنا...">
+              <button type="button" id="upcoming-tmdb-save-btn" class="addon-action-btn backup-btn" data-i18n="tmdb_save_activate">حفظ وتفعيل</button>
+            </div>
+            <div class="tmdb-setup-links">
+              <a href="https://www.themoviedb.org/settings/api" target="_blank" data-i18n="tmdb_get_key_link">الحصول على مفتاح مجاني من TMDB ↗</a>
+              <button type="button" id="upcoming-open-settings-btn" class="tmdb-link-btn" data-i18n="tmdb_open_settings">الانتقال للإعدادات</button>
+            </div>
+          </div>
+
+          <div id="upcoming-list" class="upcoming-list"></div>
         </div>
       </main>
     </div>
@@ -945,18 +1135,31 @@
         <div class="detail-description-section">
           <div class="desc-header">
             <h3 data-i18n="story_title">القصة</h3>
-            <button id="btn-translate" class="translate-btn" title="ترجمة الوصف" data-i18n-title="translate_btn_title">
-
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                <polyline points="16 6 12 2 8 6" />
-                <line x1="12" y1="2" x2="12" y2="15" />
-              </svg>
-              <span data-i18n="translate_btn">ترجمة</span>
-</button>
+            <div class="desc-header-actions">
+              <button id="btn-desc-source" class="translate-btn desc-source-btn hidden" title="تبديل مصدر الوصف">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                <span id="btn-desc-source-text">وصف الإضافة</span>
+              </button>
+              <button id="btn-translate" class="translate-btn" title="ترجمة الوصف" data-i18n-title="translate_btn_title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                  <polyline points="16 6 12 2 8 6" />
+                  <line x1="12" y1="2" x2="12" y2="15" />
+                </svg>
+                <span data-i18n="translate_btn">ترجمة</span>
+              </button>
+            </div>
           </div>
           <p id="detail-description"></p>
+        </div>
+
+        <div id="detail-tmdb-meta-section" class="detail-tmdb-meta-section hidden">
+          <div id="detail-tmdb-facts" class="detail-tmdb-facts"></div>
+          <div id="detail-studios-wrap" class="hidden">
+            <h3 data-i18n="tmdb_studios_title">الاستوديو وشبكة العرض</h3>
+            <div id="detail-studios" class="studios-row"></div>
+          </div>
         </div>
 
         <div id="episodes-browser-section" class="detail-episodes-section hidden">
@@ -976,6 +1179,11 @@
         <div class="detail-cast-section">
           <h3 data-i18n="cast_title">طاقم العمل</h3>
           <div id="detail-cast" class="cast-row"></div>
+        </div>
+
+        <div id="detail-similar-section" class="detail-similar-section hidden">
+          <h3 data-i18n="tmdb_similar_title">أعمال مشابهة</h3>
+          <div id="detail-similar-list" class="similar-strip"></div>
         </div>
 
         <div class="detail-actions">
@@ -1079,6 +1287,235 @@
     </div>
   </div>
 
+  <!-- Profile PIN Modal -->
+  <div id="profile-pin-modal" class="modal hidden">
+    <div class="modal-content profile-pin-modal-content">
+      <button id="close-profile-pin-x" class="pin-modal-close" title="إغلاق" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div id="profile-pin-target" class="profile-pin-target-card"></div>
+      <h3 class="profile-pin-heading" data-i18n="profile_pin_title">أدخل رمز PIN</h3>
+      <p id="profile-pin-desc" class="profile-pin-sub" data-i18n="profile_pin_desc">هذا البروفايل محمي برمز PIN.</p>
+      <div id="profile-pin-boxes" class="pin-boxes" dir="ltr">
+        <input type="password" class="pin-digit-box" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 1">
+        <input type="password" class="pin-digit-box" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 2">
+        <input type="password" class="pin-digit-box" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 3">
+        <input type="password" class="pin-digit-box" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 4">
+      </div>
+      <div id="profile-pin-loading" class="pin-loading-row hidden">
+        <span class="dot-loader"></span>
+      </div>
+      <p id="profile-pin-error" class="error-msg hidden" style="margin: 6px 0 0 0; text-align: center;"></p>
+      <button id="close-profile-pin-btn" class="btn-secondary pin-cancel-btn" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- What's New Interactive Modal -->
+  <div id="whats-new-modal" class="modal hidden">
+    <div class="modal-content whats-new-modal-content">
+      <div class="wn-top-bar">
+        <div class="wn-title-group">
+          <span class="wn-version-pill" id="wn-version-pill">v1.7.0</span>
+          <h3 id="wn-modal-heading" data-i18n="wn_heading">ما الجديد في التحديث</h3>
+        </div>
+        <button id="wn-close-x" class="wn-close-btn" title="إغلاق" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="wn-progress-track">
+        <div class="wn-progress-fill" id="wn-progress-fill"></div>
+      </div>
+
+      <div class="wn-slides-viewport" id="wn-slides-viewport">
+        <!-- Slide 1: Profiles & Smart PIN -->
+        <div class="wn-slide active" data-wn-slide="0">
+          <div class="wn-mockup-stage">
+            <div class="wn-mock-window wn-mock-profiles">
+              <div class="wn-mock-pop-list">
+                <div class="wn-mock-pop-item">
+                  <span class="wn-mock-av-sm">Y</span>
+                  <span class="wn-mock-pname">Yasser</span>
+                  <span class="wn-mock-ptag">Main</span>
+                </div>
+                <div class="wn-mock-pop-item active">
+                  <span class="wn-mock-av-sm alt">K</span>
+                  <span class="wn-mock-pname">Kids</span>
+                  <svg class="wn-lock-svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+              </div>
+              <div class="wn-mock-pin-row" dir="ltr">
+                <span class="wn-pin-box wn-p1">•</span>
+                <span class="wn-pin-box wn-p2">•</span>
+                <span class="wn-pin-box wn-p3">•</span>
+                <span class="wn-pin-box wn-p4">•</span>
+                <span class="wn-pin-check">✓</span>
+              </div>
+            </div>
+          </div>
+          <div class="wn-slide-copy">
+            <h4 data-i18n="wn_s1_title">بروفايلات Stremio وإدخال PIN الفوري</h4>
+            <p data-i18n="wn_s1_desc">بدّل بين جميع بروفايلات حسابك مع فصل مكتبة وإضافات كل بروفايل، وفتح تلقائي بمجرد إدخال الرقم الرابع لرمز الحماية.</p>
+          </div>
+        </div>
+
+        <!-- Slide 2: Upcoming Calendar & TMDB Explore -->
+        <div class="wn-slide" data-wn-slide="1">
+          <div class="wn-mockup-stage">
+            <div class="wn-mock-window wn-mock-calendar">
+              <div class="wn-mock-cal-switch">
+                <span class="wn-cal-pill-a" data-i18n="upcoming_src_library">مكتبتي</span>
+                <span class="wn-cal-pill-b active" data-i18n="upcoming_src_tmdb">استكشاف TMDB</span>
+              </div>
+              <div class="wn-mock-cal-chips">
+                <span class="wn-chip">Series</span>
+                <span class="wn-chip">Anime</span>
+                <span class="wn-chip accent">★ 7.0+</span>
+              </div>
+              <div class="wn-mock-cal-card">
+                <div class="wn-cal-thumb"></div>
+                <div class="wn-cal-lines">
+                  <span class="wn-line lg"></span>
+                  <div class="wn-cal-meta-mock">
+                    <span class="wn-ep-pill-mock">S02E05</span>
+                    <span class="wn-tag-today" data-i18n="upcoming_today">اليوم</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wn-slide-copy">
+            <h4 data-i18n="wn_s2_title">تقويم القادم واستكشاف TMDB المخصّص</h4>
+            <p data-i18n="wn_s2_desc">تابع مواعيد الحلقات القادمة لمسلسلات مكتبتك، أو فعّل استكشاف TMDB مع تخصيص النوع والمدة والتصنيف واللغة والتقييم.</p>
+          </div>
+        </div>
+
+        <!-- Slide 3: Rich TMDB Details & Library Filters -->
+        <div class="wn-slide" data-wn-slide="2">
+          <div class="wn-mockup-stage">
+            <div class="wn-mock-window wn-mock-detail">
+              <div class="wn-mock-desc-head">
+                <span class="wn-line title-line"></span>
+                <span class="wn-toggle-pill">TMDB عربي ⇄</span>
+              </div>
+              <div class="wn-mock-desc-lines">
+                <span class="wn-line full"></span>
+                <span class="wn-line mid"></span>
+              </div>
+              <div class="wn-mock-studios-row">
+                <span class="wn-studio-pill">HBO</span>
+                <span class="wn-studio-pill">A24</span>
+                <span class="wn-studio-pill accent">★ IMDb · Year</span>
+              </div>
+              <div class="wn-mock-similar-row">
+                <div class="wn-sim-poster"><span>★ 8.7</span></div>
+                <div class="wn-sim-poster"><span>★ 8.4</span></div>
+                <div class="wn-sim-poster"><span>★ 8.1</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="wn-slide-copy">
+            <h4 data-i18n="wn_s3_title">تفاصيل TMDB العربية وفلاتر المكتبة</h4>
+            <p data-i18n="wn_s3_desc">اقرأ القصة بالعربية مع زر تبديل لوصف الإضافة، واستعرض الاستوديوهات والأعمال المشابهة، وفلتر مكتبتك بالتصنيف والسنة والتقييم.</p>
+          </div>
+        </div>
+
+        <!-- Slide 4: Full Settings Backup & Web Enhancer -->
+        <div class="wn-slide" data-wn-slide="3">
+          <div class="wn-mockup-stage">
+            <div class="wn-mock-window wn-mock-sync">
+              <div class="wn-mock-backup-card">
+                <div class="wn-backup-btn-mock primary">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Export .json</span>
+                </div>
+                <div class="wn-backup-track">
+                  <span class="wn-backup-pulse"></span>
+                </div>
+                <div class="wn-backup-btn-mock">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Restore</span>
+                </div>
+              </div>
+              <div class="wn-mock-badges-row">
+                <span class="wn-rating-pill gold">IMDb 8.9</span>
+                <span class="wn-rating-pill green">RT 94%</span>
+                <span class="wn-rating-pill accent">Web v6.2 ✓</span>
+              </div>
+            </div>
+          </div>
+          <div class="wn-slide-copy">
+            <h4 data-i18n="wn_s4_title">نسخ احتياطي كامل وتوافق Stremio Web</h4>
+            <p data-i18n="wn_s4_desc">صدّر واستورد جميع تفضيلاتك بأمان بدون بيانات الدخول، مع تحديث تقييمات وثيمات Stremio Web ومؤشر البروفايل في المواقع الخارجية.</p>
+          </div>
+        </div>
+
+        <!-- Slide 5: tvt.watch Support & Profile Toast -->
+        <div class="wn-slide" data-wn-slide="4">
+          <div class="wn-mockup-stage wn-mockup-stage-shot">
+            <div class="wn-tvt-shot-mockup">
+              <div class="wn-tvt-shot-bar">
+                <span class="wn-tvt-shot-url" id="wn-tvt-shot-url" dir="ltr">tvt.watch/ar/show/688</span>
+                <div class="wn-tvt-lang-switch">
+                  <button type="button" class="wn-tvt-lang-btn active" data-wn-tvt-lang="ar">AR</button>
+                  <button type="button" class="wn-tvt-lang-btn" data-wn-tvt-lang="en">EN</button>
+                </div>
+              </div>
+              <div class="wn-tvt-shot-viewport">
+                <img id="wn-tvt-shot-ar" class="wn-tvt-shot-img active" src="../assets/wn-tvt-ar.jpg" alt="tvt.watch Arabic">
+                <img id="wn-tvt-shot-en" class="wn-tvt-shot-img" src="../assets/wn-tvt-en.jpg" alt="tvt.watch English">
+              </div>
+            </div>
+          </div>
+          <div class="wn-slide-copy">
+            <h4 data-i18n="wn_tvt_title">دعم موقع tvt.watch ومؤشر البروفايل</h4>
+            <p data-i18n="wn_tvt_desc">أضف أو افتح الأفلام والمسلسلات مباشرة من صفحات tvt.watch بضغطة زر مع مطابقة دقيقة عبر TMDB وإظهار اسم البروفايل عند الحفظ.</p>
+          </div>
+        </div>
+
+        <!-- Slide 6: Support Developer -->
+        <div class="wn-slide" data-wn-slide="5">
+          <div class="wn-mockup-stage">
+            <div class="wn-mock-window wn-mock-support">
+              <div class="wn-support-orb">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+                  <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+                  <line x1="6" y1="1" x2="6" y2="4"/>
+                  <line x1="10" y1="1" x2="10" y2="4"/>
+                  <line x1="14" y1="1" x2="14" y2="4"/>
+                </svg>
+              </div>
+              <a href="https://creators.sa/i" id="wn-support-cta" target="_blank" class="wn-support-btn">
+                <span data-i18n="wn_support_cta">ادعمني عبر دكان تب ☕</span>
+              </a>
+            </div>
+          </div>
+          <div class="wn-slide-copy">
+            <h4 data-i18n="wn_s5_title">لا تنسَ دعمي لمواصلة التطوير</h4>
+            <p data-i18n="wn_s5_desc">إضافة StremioHub مجانية للجميع — دعمك البسيط يشجعني على الاستمرار في صيانة الإضافة وإطلاق تحديثات وميزات أقوى.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="wn-footer">
+        <div class="wn-dots" id="wn-dots">
+          <button type="button" class="wn-dot active" data-wn-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="wn-dot" data-wn-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="wn-dot" data-wn-dot="2" aria-label="Slide 3"></button>
+          <button type="button" class="wn-dot" data-wn-dot="3" aria-label="Slide 4"></button>
+          <button type="button" class="wn-dot" data-wn-dot="4" aria-label="Slide 5"></button>
+          <button type="button" class="wn-dot" data-wn-dot="5" aria-label="Slide 6"></button>
+        </div>
+        <div class="wn-nav-btns">
+          <button type="button" id="wn-prev-btn" class="btn-secondary wn-nav-btn hidden" data-i18n="wn_prev">السابق</button>
+          <button type="button" id="wn-next-btn" class="btn-primary wn-nav-btn" data-i18n="wn_next">التالي</button>
+          <button type="button" id="wn-done-btn" class="btn-primary wn-nav-btn hidden" data-i18n="wn_done">ابدأ الاستكشاف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Account Popover -->
   <div id="account-popover" class="account-popover hidden">
     <div class="popover-header">
@@ -1086,9 +1523,15 @@
       <div class="popover-user-info">
         <h4 id="popover-name"></h4>
         <p id="popover-email"></p>
+        <span id="popover-profile-badge" class="profile-badge-inline hidden"></span>
       </div>
     </div>
     <div class="popover-divider"></div>
+    <div id="popover-profiles-section" class="popover-profiles-section hidden">
+      <div class="popover-profiles-title" data-i18n="profiles_title">البروفايلات</div>
+      <div id="popover-profiles-list" class="popover-profiles-list"></div>
+    </div>
+    <div id="popover-profiles-divider" class="popover-divider hidden"></div>
     <div class="popover-menu">
       <button id="popover-settings-btn" class="popover-menu-item">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -1104,8 +1547,7 @@
 
   <!-- Scripts -->
   <script src="avatars-data.js"></script>
-  <script src="stremio.js"></script>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 
 </html>

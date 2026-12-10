@@ -1,3 +1,7 @@
+import { StremioAPI } from '../modules/stremio-api.js';
+import { Library, isWatchedItem } from '../modules/library.js';
+import { TMDB } from '../modules/tmdb.js';
+
 const I18N = {
   ar: {
     app_title: "StremioHub",
@@ -240,7 +244,122 @@ const I18N = {
     api_test_success: "✓ يعمل — {count} مصادر تقييم",
     api_test_error: "✗ خطأ: {error}",
     api_test_no_resp: "لا يوجد رد",
-    api_testing: "..."
+    api_testing: "...",
+
+    // User Profiles
+    profiles_title: "البروفايلات",
+    profile_master_badge: "أساسي",
+    profile_locked: "هذا البروفايل مقفل حالياً",
+    profile_pin_title: "أدخل رمز PIN",
+    profile_pin_desc: "هذا البروفايل محمي برمز PIN.",
+    profile_pin_placeholder: "••••",
+    profile_pin_confirm: "تأكيد",
+    profile_pin_required: "يرجى إدخال رمز PIN",
+    profile_pin_wrong: "رمز PIN غير صحيح",
+    profile_switched: "تم التبديل إلى {name} ✓",
+    profile_switch_failed: "فشل تبديل البروفايل",
+    profile_no_master_key: "يرجى تسجيل الدخول مجدداً لتفعيل التبديل بين البروفايلات",
+    addon_restricted_msg: "هذا البروفايل لا يملك صلاحية تعديل الإضافات. بدّل إلى البروفايل الرئيسي لتعديلها.",
+    active_profile_label: "البروفايل: {name}",
+
+    // Upcoming & Library Filters & Extension Backup
+    tab_upcoming: "القادم",
+    sort_rating: "التقييم",
+    sort_year: "السنة",
+    filter_all_genres: "كل التصنيفات",
+    filter_all_years: "كل السنوات",
+    empty_upcoming: "لا توجد حلقات قادمة لمسلسلات مكتبتك حالياً",
+    upcoming_today: "اليوم",
+    upcoming_tomorrow: "غداً",
+    upcoming_in_days: "بعد {days} أيام",
+    upcoming_episodes_count: "{count} حلقات",
+    ext_backup_title: "النسخ الاحتياطي لإعدادات الإضافة",
+    ext_backup_desc: "تصدير أو استيراد جميع تفضيلات StremioHub (الثيم، المواقع، الخطوط، ومفاتيح التقييم) بدون بيانات تسجيل الدخول.",
+    ext_export_btn: "تصدير الإعدادات",
+    ext_import_btn: "استيراد الإعدادات",
+    ext_export_ok: "تم تصدير إعدادات الإضافة ✓",
+    ext_import_ok: "تم استيراد الإعدادات بنجاح ✓",
+    ext_import_err: "ملف الإعدادات غير صالح",
+    tmdb_key_title: "مفتاح TMDB API (اختياري)",
+    tmdb_key_desc: 'يفعّل تقويم TMDB الاستكشافي، الوصف العربي، الاستوديوهات، والأعمال المشابهة. <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:var(--accent-light)">احصل على مفتاح مجاني</a>',
+    tmdb_key_placeholder: "TMDB API Key أو Read Token...",
+    tmdb_test_ok: "✓ مفتاح TMDB يعمل بنجاح",
+    tmdb_test_err: "✗ مفتاح TMDB غير صالح: {error}",
+    upcoming_src_library: "مكتبتي",
+    upcoming_src_tmdb: "استكشاف TMDB",
+    upcoming_tmdb_setup_title: "تفعيل تقويم استكشاف TMDB والمميزات التفصيلية",
+    upcoming_tmdb_setup_desc: "أضف مفتاح TMDB المجاني لعرض الحلقات والأفلام القادمة من TMDB، بالإضافة للوصف العربي، الاستوديوهات، والأعمال المشابهة.",
+    tmdb_save_activate: "حفظ وتفعيل",
+    tmdb_get_key_link: "الحصول على مفتاح مجاني من TMDB ↗",
+    tmdb_open_settings: "الانتقال للإعدادات",
+    upcoming_movie_badge: "فيلم",
+    empty_upcoming_tmdb: "لا توجد إصدارات قادمة من TMDB حالياً",
+    tmdb_studios_title: "الاستوديو وشبكة العرض",
+    tmdb_similar_title: "أعمال مشابهة",
+    desc_show_addon: "عرض وصف الإضافة",
+    desc_show_tmdb_ar: "عرض الوصف العربي (TMDB)",
+    tmdb_no_imdb: "تعذّر العثور على معرف IMDb لهذا العمل",
+    tmdb_status_returning: "مستمر",
+    tmdb_status_ended: "منتهي",
+    tmdb_status_canceled: "ملغي",
+    tmdb_status_released: "صدر",
+    tmdb_status_upcoming: "قادم",
+    tmdb_cal_customize: "تخصيص",
+    tmdb_cal_type_label: "النوع",
+    tmdb_cal_type_all: "الكل (أفلام ومسلسلات)",
+    tmdb_cal_type_tv: "مسلسلات فقط",
+    tmdb_cal_type_movie: "أفلام فقط",
+    tmdb_cal_days_label: "الفترة القادمة",
+    tmdb_cal_days_7: "7 أيام",
+    tmdb_cal_days_14: "14 يوماً",
+    tmdb_cal_days_30: "30 يوماً",
+    tmdb_cal_days_60: "60 يوماً",
+    tmdb_cal_genre_label: "التصنيف",
+    tmdb_genre_action: "أكشن ومغامرة",
+    tmdb_genre_drama: "دراما",
+    tmdb_genre_comedy: "كوميديا",
+    tmdb_genre_animation: "أنمي ورسوم متحركة",
+    tmdb_genre_scifi: "خيال علمي وفانتازيا",
+    tmdb_genre_crime: "جريمة",
+    tmdb_genre_mystery: "غموض",
+    tmdb_genre_horror: "رعب",
+    tmdb_genre_romance: "رومانسي",
+    tmdb_genre_doc: "وثائقي",
+    tmdb_cal_lang_label: "اللغة الأصلية",
+    tmdb_cal_lang_all: "جميع اللغات",
+    tmdb_lang_en: "الإنجليزية",
+    tmdb_lang_ar: "العربية",
+    tmdb_lang_ja: "اليابانية (أنمي)",
+    tmdb_lang_ko: "الكورية",
+    tmdb_lang_tr: "التركية",
+    tmdb_lang_es: "الإسبانية",
+    tmdb_cal_rating_label: "الحد الأدنى للتقييم",
+    tmdb_cal_rating_all: "كل التقييمات",
+    tmdb_cal_reset: "إعادة التعيين",
+    whats_new_btn_title: "ما الجديد في هذا التحديث",
+    wn_heading: "ما الجديد في التحديث",
+    wn_s1_title: "بروفايلات Stremio وإدخال PIN الفوري",
+    wn_s1_desc: "بدّل بين جميع بروفايلات حسابك مع فصل مكتبة وإضافات كل بروفايل، وفتح تلقائي بمجرد إدخال الرقم الرابع لرمز الحماية.",
+    wn_s2_title: "تقويم القادم واستكشاف TMDB المخصّص",
+    wn_s2_desc: "تابع مواعيد الحلقات القادمة لمسلسلات مكتبتك، أو فعّل استكشاف TMDB مع تخصيص النوع والمدة والتصنيف واللغة والتقييم.",
+    wn_s3_title: "تفاصيل TMDB العربية وفلاتر المكتبة",
+    wn_s3_desc: "اقرأ القصة بالعربية مع زر تبديل لوصف الإضافة، واستعرض الاستوديوهات والأعمال المشابهة، وفلتر مكتبتك بالتصنيف والسنة والتقييم.",
+    wn_s4_title: "نسخ احتياطي كامل وتوافق Stremio Web",
+    wn_s4_desc: "صدّر واستورد جميع تفضيلاتك بأمان بدون بيانات الدخول، مع تحديث تقييمات وثيمات Stremio Web ومؤشر البروفايل في المواقع الخارجية.",
+    wn_prev: "السابق",
+    wn_next: "التالي",
+    wn_done: "ابدأ الاستكشاف",
+    settings_wn_title: "جولة ما الجديد في التحديث",
+    settings_wn_desc: "استعرض شرح الميزات الجديدة وأبرز تحسينات هذا الإصدار في أي وقت.",
+    settings_wn_btn: "عرض المزايا",
+    wn_s5_title: "لا تنسَ دعمي لمواصلة التطوير",
+    wn_s5_desc: "إضافة StremioHub مجانية للجميع — دعمك البسيط يشجعني على الاستمرار في صيانة الإضافة وإطلاق تحديثات وميزات أقوى.",
+    wn_support_cta: "ادعمني عبر دكان تب ☕",
+    wn_tvt_native: "ابدأ المشاهدة",
+    wn_tvt_hub_btn: "حفظ في ستريميو",
+    wn_tvt_toast: "تم الحفظ (Yasser)",
+    wn_tvt_title: "دعم موقع tvt.watch ومؤشر البروفايل",
+    wn_tvt_desc: "أضف أو افتح الأفلام والمسلسلات مباشرة من صفحات tvt.watch بضغطة زر مع مطابقة دقيقة عبر TMDB وإظهار اسم البروفايل عند الحفظ."
   },
   en: {
     app_title: "StremioHub",
@@ -482,7 +601,122 @@ const I18N = {
     api_test_success: "✓ Works — {count} sources",
     api_test_error: "✗ Error: {error}",
     api_test_no_resp: "No response",
-    api_testing: "..."
+    api_testing: "...",
+
+    // User Profiles
+    profiles_title: "Profiles",
+    profile_master_badge: "Master",
+    profile_locked: "This profile is currently locked",
+    profile_pin_title: "Enter Profile PIN",
+    profile_pin_desc: "This profile is protected with a PIN.",
+    profile_pin_placeholder: "••••",
+    profile_pin_confirm: "Unlock",
+    profile_pin_required: "Please enter the PIN",
+    profile_pin_wrong: "Incorrect PIN",
+    profile_switched: "Switched to {name} ✓",
+    profile_switch_failed: "Failed to switch profile",
+    profile_no_master_key: "Please log in again to enable profile switching",
+    addon_restricted_msg: "This profile cannot manage addons. Switch to the Master profile to make changes.",
+    active_profile_label: "Profile: {name}",
+
+    // Upcoming & Library Filters & Extension Backup
+    tab_upcoming: "Upcoming",
+    sort_rating: "Rating",
+    sort_year: "Year",
+    filter_all_genres: "All Genres",
+    filter_all_years: "All Years",
+    empty_upcoming: "No upcoming episodes for your library series",
+    upcoming_today: "Today",
+    upcoming_tomorrow: "Tomorrow",
+    upcoming_in_days: "In {days} days",
+    upcoming_episodes_count: "{count} eps",
+    ext_backup_title: "Extension Settings Backup",
+    ext_backup_desc: "Export or import all StremioHub preferences (theme, sites, fonts, and rating keys) without login credentials.",
+    ext_export_btn: "Export Settings",
+    ext_import_btn: "Import Settings",
+    ext_export_ok: "Extension settings exported ✓",
+    ext_import_ok: "Settings imported successfully ✓",
+    ext_import_err: "Invalid settings file",
+    tmdb_key_title: "TMDB API Key (Optional)",
+    tmdb_key_desc: 'Unlocks TMDB upcoming calendar, Arabic overview, studios & similar works. <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:var(--accent-light)">Get free key</a>',
+    tmdb_key_placeholder: "TMDB API Key or Read Token...",
+    tmdb_test_ok: "✓ TMDB key is valid",
+    tmdb_test_err: "✗ Invalid TMDB key: {error}",
+    upcoming_src_library: "My Library",
+    upcoming_src_tmdb: "Explore TMDB",
+    upcoming_tmdb_setup_title: "Enable TMDB Explore Calendar & Rich Details",
+    upcoming_tmdb_setup_desc: "Add a free TMDB key to browse upcoming movies & episodes from TMDB, Arabic descriptions, studios, and similar titles.",
+    tmdb_save_activate: "Save & Enable",
+    tmdb_get_key_link: "Get free TMDB key ↗",
+    tmdb_open_settings: "Go to Settings",
+    upcoming_movie_badge: "Movie",
+    empty_upcoming_tmdb: "No upcoming TMDB releases found right now",
+    tmdb_studios_title: "Studios & Networks",
+    tmdb_similar_title: "Similar Titles",
+    desc_show_addon: "Show Addon Overview",
+    desc_show_tmdb_ar: "Show TMDB Arabic",
+    tmdb_no_imdb: "No IMDb ID found for this title",
+    tmdb_status_returning: "Returning Series",
+    tmdb_status_ended: "Ended",
+    tmdb_status_canceled: "Canceled",
+    tmdb_status_released: "Released",
+    tmdb_status_upcoming: "Upcoming",
+    tmdb_cal_customize: "Customize",
+    tmdb_cal_type_label: "Type",
+    tmdb_cal_type_all: "All (Movies & Series)",
+    tmdb_cal_type_tv: "Series Only",
+    tmdb_cal_type_movie: "Movies Only",
+    tmdb_cal_days_label: "Time Window",
+    tmdb_cal_days_7: "Next 7 days",
+    tmdb_cal_days_14: "Next 14 days",
+    tmdb_cal_days_30: "Next 30 days",
+    tmdb_cal_days_60: "Next 60 days",
+    tmdb_cal_genre_label: "Genre",
+    tmdb_genre_action: "Action & Adventure",
+    tmdb_genre_drama: "Drama",
+    tmdb_genre_comedy: "Comedy",
+    tmdb_genre_animation: "Anime & Animation",
+    tmdb_genre_scifi: "Sci-Fi & Fantasy",
+    tmdb_genre_crime: "Crime",
+    tmdb_genre_mystery: "Mystery",
+    tmdb_genre_horror: "Horror",
+    tmdb_genre_romance: "Romance",
+    tmdb_genre_doc: "Documentary",
+    tmdb_cal_lang_label: "Original Language",
+    tmdb_cal_lang_all: "All Languages",
+    tmdb_lang_en: "English",
+    tmdb_lang_ar: "Arabic",
+    tmdb_lang_ja: "Japanese (Anime)",
+    tmdb_lang_ko: "Korean",
+    tmdb_lang_tr: "Turkish",
+    tmdb_lang_es: "Spanish",
+    tmdb_cal_rating_label: "Min Rating",
+    tmdb_cal_rating_all: "All Ratings",
+    tmdb_cal_reset: "Reset",
+    whats_new_btn_title: "What's New in this update",
+    wn_heading: "What's New",
+    wn_s1_title: "Stremio Profiles & Instant 4-Box PIN",
+    wn_s1_desc: "Switch seamlessly between account profiles with isolated libraries and addon permissions, plus auto-submit on the 4th PIN digit.",
+    wn_s2_title: "Upcoming Calendar & Customizable TMDB Explore",
+    wn_s2_desc: "Track upcoming episodes from your library or explore TMDB releases customized by type, time window, genre, language, and rating.",
+    wn_s3_title: "Rich TMDB Details & Library Filters",
+    wn_s3_desc: "View Arabic overviews with quick source toggle, studios & similar works, plus filter your library by genre, year, and IMDb rating.",
+    wn_s4_title: "Full Settings Backup & Stremio Web v6.2",
+    wn_s4_desc: "Safely export/import all preferences without credentials, alongside updated Stremio Web themes/ratings and active profile toast.",
+    wn_prev: "Back",
+    wn_next: "Next",
+    wn_done: "Get Started",
+    settings_wn_title: "What's New Tour",
+    settings_wn_desc: "Review the latest features and improvements added in this release anytime.",
+    settings_wn_btn: "View Features",
+    wn_s5_title: "Support StremioHub Development",
+    wn_s5_desc: "StremioHub is free for everyone — buying me a coffee helps maintain the extension and bring even better updates.",
+    wn_support_cta: "Buy me a coffee on Ko-fi ☕",
+    wn_tvt_native: "Start Watching",
+    wn_tvt_hub_btn: "Save to Stremio",
+    wn_tvt_toast: "Saved (Yasser)",
+    wn_tvt_title: "tvt.watch Integration & Profile Toast",
+    wn_tvt_desc: "Save or open shows and movies directly from tvt.watch pages with TMDB matching and active profile confirmation."
   }
 };
 
@@ -529,6 +763,22 @@ function applyI18N(lang) {
     const svgIcon = supportFooterBtn.innerHTML.match(/<svg.*?<\/svg>/s)?.[0] || '';
     supportFooterBtn.innerHTML = svgIcon + ' ' + (t.support_text || "أعجبتك الإضافة؟");
   }
+
+  const wnSupportCta = document.getElementById('wn-support-cta');
+  if (wnSupportCta) {
+    wnSupportCta.href = t.support_url || "https://creators.sa/i";
+  }
+
+  if (typeof setWhatsNewTvtShotLang === 'function') {
+    setWhatsNewTvtShotLang(lang === 'en' ? 'en' : 'ar');
+  }
+
+  if (typeof state !== 'undefined' && state.upcomingLoadedFor) {
+    renderUpcoming();
+  }
+  if (typeof syncTabIndicator === 'function') {
+    setTimeout(() => syncTabIndicator(), 10);
+  }
 }
 
 // popup.js — StremioHub Main Controller (Self-contained)
@@ -540,203 +790,8 @@ document.addEventListener('error', (e) => {
   }
 }, true);
 
-// ==================== Stremio API ====================
-const BASE_URL = 'https://api.strem.io/api';
+// ==================== Shared APIs (imported from ../modules/) ====================
 const CINEMETA_BASE = 'https://v3-cinemeta.strem.io';
-
-const StremioAPI = {
-  async login(email, password) {
-    const res = await fetch(`${BASE_URL}/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, FacebookTkn: '' })
-    });
-    const data = await res.json();
-    if (data.error) {
-      const errMsg = typeof data.error === 'string' ? data.error : (data.error.message || 'Login failed');
-      throw new Error(errMsg);
-    }
-    if (data.result?.authKey) {
-      return {
-        authKey: data.result.authKey,
-        email: data.result.email || email,
-        userId: data.result._id || data.result.id
-      };
-    }
-    return null;
-  },
-
-  async getLibrary(authKey) {
-    const res = await fetch(`${BASE_URL}/datastoreGet`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ authKey, collection: 'libraryItem', ids: [], all: true })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    return data.result || [];
-  },
-
-  async getAddons(authKey) {
-    const res = await fetch(`${BASE_URL}/addonCollectionGet`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ authKey, update: true })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    return data.result?.addons || [];
-  },
-
-  async addToLibrary(authKey, itemMeta) {
-    const now = new Date().toISOString();
-    const imdbId = itemMeta.imdb_id || itemMeta.id || itemMeta._id;
-    const type = itemMeta.type || 'movie';
-    const name = itemMeta.name || '';
-
-    const libraryItem = {
-      _id: imdbId,
-      id: imdbId,
-      imdb_id: imdbId,
-      name: name,
-      type: type,
-      poster: itemMeta.poster || '',
-      posterShape: 'poster',
-      background: itemMeta.background || '',
-      logo: itemMeta.logo || '',
-      description: itemMeta.description || '',
-      releaseInfo: String(itemMeta.releaseInfo || itemMeta.year || ''),
-      year: String(itemMeta.year || itemMeta.releaseInfo || ''),
-      runtime: String(itemMeta.runtime || ''),
-      imdbRating: String(itemMeta.imdbRating || ''),
-      genres: Array.isArray(itemMeta.genres) ? itemMeta.genres : (Array.isArray(itemMeta.genre) ? itemMeta.genre : []),
-      director: Array.isArray(itemMeta.director) ? itemMeta.director : [],
-      cast: Array.isArray(itemMeta.cast) ? itemMeta.cast : [],
-      released: itemMeta.released ? String(itemMeta.released) : now,
-      slug: itemMeta.slug || `${type}/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${imdbId}`,
-      behaviorHints: {
-        defaultVideoId: type === 'movie' ? imdbId : (itemMeta.behaviorHints && itemMeta.behaviorHints.defaultVideoId ? String(itemMeta.behaviorHints.defaultVideoId) : null),
-        hasScheduledVideos: itemMeta.behaviorHints ? !!itemMeta.behaviorHints.hasScheduledVideos : false,
-      },
-      removed: false,
-      temp: false,
-      _ctime: itemMeta._ctime || now,
-      _mtime: itemMeta._mtime || now,
-      state: {
-        lastWatched: now,
-        timeWatched: 0,
-        timeOffset: 0,
-        overallTimeWatched: 0,
-        timesWatched: 0,
-        flaggedWatched: 0,
-        duration: 0,
-        video_id: type === 'movie' ? imdbId : null,
-        watched: null,
-        noNotif: false,
-      }
-    };
-
-    if (libraryItem.type === 'movie') {
-      libraryItem.videos = [];
-    }
-
-    const res = await fetch(`${BASE_URL}/datastorePut`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ authKey, collection: 'libraryItem', changes: [libraryItem] })
-    });
-    const data = await res.json();
-    if (data.error) {
-      console.error('addToLibrary API Error:', data.error);
-      throw new Error(data.error.message || 'API Error');
-    }
-    return true;
-  },
-
-  async markAsWatched(authKey, libraryItem) {
-    const currentState = libraryItem.state || {};
-    const isWatched = (currentState.timesWatched || 0) > 0;
-    const newTimesWatched = isWatched ? 0 : 1;
-
-    const payloadItem = {
-      ...libraryItem,
-      _mtime: new Date().toISOString(),
-      state: {
-        ...currentState,
-        lastWatched: new Date().toISOString(),
-        timesWatched: newTimesWatched,
-        watched: null
-      }
-    };
-
-    const res = await fetch(`${BASE_URL}/datastorePut`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({
-        authKey, collection: 'libraryItem',
-        changes: [payloadItem]
-      })
-    });
-    return { ok: res.ok, isWatched: newTimesWatched > 0 };
-  },
-
-  async removeFromLibrary(authKey, libraryItem) {
-    const payloadItem = {
-      ...libraryItem,
-      removed: true,
-      removedAt: new Date().toISOString(),
-      _mtime: new Date().toISOString()
-    };
-
-    if (payloadItem.releaseInfo) payloadItem.releaseInfo = String(payloadItem.releaseInfo);
-    if (payloadItem.year) payloadItem.year = String(payloadItem.year);
-    if (!Array.isArray(payloadItem.genres)) payloadItem.genres = [];
-    if (!Array.isArray(payloadItem.cast)) payloadItem.cast = [];
-
-    const res = await fetch(`${BASE_URL}/datastorePut`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({
-        authKey, collection: 'libraryItem',
-        changes: [payloadItem]
-      })
-    });
-
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    return true;
-  },
-
-  async clearProgress(authKey, libraryItem) {
-    const payloadItem = {
-      ...libraryItem,
-      _mtime: new Date().toISOString(),
-      state: {
-        ...(libraryItem.state || {}),
-        timeOffset: 0,
-        timeWatched: 0,
-        overallTimeWatched: 0,
-        video_id: null,
-        lastWatched: new Date().toISOString()
-      }
-    };
-
-    if (libraryItem.temp) {
-      payloadItem.removed = true;
-      payloadItem.temp = false;
-    }
-
-    const res = await fetch(`${BASE_URL}/datastorePut`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({
-        authKey, collection: 'libraryItem',
-        changes: [payloadItem]
-      })
-    });
-    return res.ok;
-  }
-};
 
 // ==================== Universal Addon Engine ====================
 const SearchEngine = {
@@ -859,96 +914,6 @@ const SearchEngine = {
   }
 };
 
-function isWatchedItem(item) {
-  if (!item || !item.state) return false;
-  const s = item.state;
-  if ((s.timesWatched || 0) > 0 || (s.flaggedWatched || 0) > 0 || s.watched === true || s.watched === 1) return true;
-  if (s.timeOffset && s.duration) {
-    if (s.timeOffset / s.duration > 0.95) return true;
-  }
-  return false;
-}
-
-// ==================== Library Cache ====================
-const CACHE_DURATION = 5 * 60 * 1000;
-
-const Library = {
-  async get(authKey, forceRefresh = false, sortType = 'lastwatched', filterType = 'all', injectedCache = null) {
-    const cache = injectedCache || (await chrome.storage.local.get(['library_cache'])).library_cache;
-    const isValid = cache && (Date.now() - cache.lastFetch < CACHE_DURATION) && !forceRefresh;
-
-    let movies, series, continueWatching;
-
-    if (isValid) {
-      movies = cache.movies;
-      series = cache.series;
-      continueWatching = cache.continue;
-    } else {
-      const allItems = await StremioAPI.getLibrary(authKey);
-
-      movies = allItems.filter(i => i.type === 'movie' && !i.removed);
-      series = allItems.filter(i => i.type === 'series' && !i.removed);
-      continueWatching = allItems
-        .filter(i => {
-          if (i.removed && !i.temp) return false;
-
-          if (state.dismissedNotifs && state.dismissedNotifs[i._id]) {
-            if (i.type === 'series' && countNewEpisodes(i) > 0) return true;
-            const lastWatched = i.state?.lastWatched ? new Date(i.state.lastWatched).getTime() : 0;
-            if (state.dismissedNotifs[i._id] >= lastWatched) return false;
-          }
-
-          if (i.state) {
-            const offset = i.state.timeOffset || i.state.timeWatched || 0;
-            const duration = i.state.duration || 0;
-            if (offset > 0 && (duration <= 0 || (offset / duration) < 0.95)) return true;
-          }
-
-          if (i.type === 'series' && countNewEpisodes(i) > 0) return true;
-
-          return false;
-        })
-        .sort((a, b) => {
-          const ta = (a.state && a.state.lastWatched) || a._mtime || 0;
-          const tb = (b.state && b.state.lastWatched) || b._mtime || 0;
-          return new Date(tb).getTime() - new Date(ta).getTime();
-        });
-
-      const isStartedOrWatched = (i) => isWatchedItem(i) || (i.state && (i.state.overallTimeWatched > 0 || i.state.timeWatched > 0 || i.state.timeOffset > 0));
-      const totalWatched = allItems.filter(isStartedOrWatched).length;
-
-      const newCache = { movies, series, continue: continueWatching, stats: { totalWatched }, lastFetch: Date.now() };
-      await chrome.storage.local.set({ library_cache: newCache });
-    }
-
-    let filteredMovies = [...movies];
-    let filteredSeries = [...series];
-
-    if (filterType === 'watched') {
-      filteredMovies = filteredMovies.filter(i => isWatchedItem(i));
-      filteredSeries = filteredSeries.filter(i => isWatchedItem(i));
-    } else if (filterType === 'notwatched') {
-      filteredMovies = filteredMovies.filter(i => !isWatchedItem(i));
-      filteredSeries = filteredSeries.filter(i => !isWatchedItem(i));
-    }
-
-    const sortFn = (a, b) => {
-      if (sortType === 'name') return (a.name || '').localeCompare(b.name || '');
-      if (sortType === 'namereverse') return (b.name || '').localeCompare(a.name || '');
-      return new Date(b.state?.lastWatched || b._mtime || 0).getTime() - new Date(a.state?.lastWatched || a._mtime || 0).getTime();
-    };
-
-    filteredMovies.sort(sortFn);
-    filteredSeries.sort(sortFn);
-
-    return { movies: filteredMovies, series: filteredSeries, continue: continueWatching };
-  },
-
-  async invalidate() {
-    await chrome.storage.local.remove(['library_cache']);
-  }
-};
-
 // ==================== UI Helpers ====================
 function createSkeletonCards(count = 6) {
   const fragment = document.createDocumentFragment();
@@ -1034,6 +999,8 @@ const state = {
   currentTab: 'movies',
   currentDetail: null,
   auth: null,
+  profiles: [],
+  pendingPinProfile: null,
   library: { movies: [], series: [], continue: [] },
   addons: [],
   searchResults: [],
@@ -1045,6 +1012,24 @@ const state = {
   cardAnimation: 'spring',
   metaAddon: 'auto',
   librarySort: 'lastwatched',
+  libraryGenre: 'all',
+  libraryYear: 'all',
+  upcomingSource: 'library',
+  upcomingEpisodes: [],
+  upcomingLoadedFor: null,
+  tmdbApiKey: '',
+  tmdbUpcomingItems: [],
+  tmdbUpcomingLoadedForKey: null,
+  tmdbCalendarPrefs: {
+    mediaType: 'all',
+    days: '30',
+    genre: 'all',
+    originalLang: 'all',
+    minRating: '0'
+  },
+  preferTmdbArabicDesc: true,
+  currentTmdbDetail: null,
+  currentDescMode: 'addon',
   currentSettingsTab: 'general',
   disableAddonWarning: false,
   autoSyncAddons: false,
@@ -1063,7 +1048,8 @@ const state = {
     tmdb: 'save',
     rt: 'save',
     metacritic: 'save',
-    trakt: 'save'
+    trakt: 'save',
+    tvt: 'save'
   },
   sitesEnabled: {
     google: true,
@@ -1072,7 +1058,8 @@ const state = {
     tmdb: true,
     rt: true,
     metacritic: true,
-    trakt: true
+    trakt: true,
+    tvt: true
   }
 };
 
@@ -1099,7 +1086,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (seriesGrid) seriesGrid.appendChild(createSkeletonCards(6));
   if (continueList) continueList.appendChild(createSkeletonList(3));
 
-  const localCache = await chrome.storage.local.get(['stremio_auth', 'saved_accounts', 'libraryFilter', 'librarySort', 'autoSave', 'showLibrarySort', 'popupSize', 'theme', 'cardAnimation', 'detailMode', 'metaAddon', 'dismissedNotifs', 'sitesEnabled', 'openMethod', 'webSwitcher', 'siteActions', 'language', 'toastEnabled', 'toastPosition', 'library_cache', 'currentScreen', 'currentTab', 'currentDetail', 'isFromSearch', 'searchQuery', 'isSearchModalOpen', 'disableAddonWarning', 'autoSyncAddons', 'disableProtectedWarning', 'currentSettingsTab']);
+  const localCache = await chrome.storage.local.get(['stremio_auth', 'saved_accounts', 'libraryFilter', 'librarySort', 'libraryGenre', 'libraryYear', 'upcomingSource', 'tmdbApiKey', 'tmdbCalendarPrefs', 'preferTmdbArabicDesc', 'whatsNewAutoShownVersion', 'whatsNewIconDismissedVersion', 'autoSave', 'showLibrarySort', 'popupSize', 'theme', 'cardAnimation', 'detailMode', 'metaAddon', 'dismissedNotifs', 'sitesEnabled', 'openMethod', 'webSwitcher', 'siteActions', 'language', 'toastEnabled', 'toastPosition', 'library_cache', 'currentScreen', 'currentTab', 'currentDetail', 'isFromSearch', 'searchQuery', 'isSearchModalOpen', 'disableAddonWarning', 'autoSyncAddons', 'disableProtectedWarning', 'currentSettingsTab']);
 
   if (localCache.currentScreen) state.currentScreen = localCache.currentScreen;
   if (localCache.currentTab) state.currentTab = localCache.currentTab;
@@ -1111,12 +1098,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   applyI18N(state.language);
   if ($('setting-language')) $('setting-language').value = state.language;
 
-  if (localCache.stremio_auth) state.auth = localCache.stremio_auth;
+  if (localCache.stremio_auth) {
+    state.auth = localCache.stremio_auth;
+    state.profiles = Array.isArray(localCache.stremio_auth.profiles) ? localCache.stremio_auth.profiles : [];
+  }
   if (localCache.saved_accounts) state.saved_accounts = localCache.saved_accounts;
   if (localCache.autoSave !== undefined) state.autoSave = localCache.autoSave;
   if (localCache.showLibrarySort !== undefined) state.showLibrarySort = localCache.showLibrarySort;
   if (localCache.libraryFilter) state.libraryFilter = localCache.libraryFilter;
   if (localCache.librarySort) state.librarySort = localCache.librarySort;
+  if (localCache.libraryGenre) state.libraryGenre = localCache.libraryGenre;
+  if (localCache.libraryYear) state.libraryYear = localCache.libraryYear;
+  if (localCache.upcomingSource === 'tmdb' || localCache.upcomingSource === 'library') state.upcomingSource = localCache.upcomingSource;
+  if (localCache.tmdbApiKey) state.tmdbApiKey = localCache.tmdbApiKey;
+  if (localCache.tmdbCalendarPrefs && typeof localCache.tmdbCalendarPrefs === 'object') {
+    state.tmdbCalendarPrefs = { ...state.tmdbCalendarPrefs, ...localCache.tmdbCalendarPrefs };
+  }
+  if (localCache.preferTmdbArabicDesc !== undefined) state.preferTmdbArabicDesc = localCache.preferTmdbArabicDesc;
   if (localCache.popupSize) state.popupSize = localCache.popupSize;
   if (localCache.theme) state.theme = localCache.theme;
   if (localCache.cardAnimation) state.cardAnimation = localCache.cardAnimation;
@@ -1144,6 +1142,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.body.classList.toggle('detail-mode-card', state.detailMode === 'card');
   }
   if ($('setting-open-method')) $('setting-open-method').value = state.openMethod;
+  if ($('setting-tmdb-key')) $('setting-tmdb-key').value = state.tmdbApiKey || '';
+  syncTmdbCalendarFiltersUI();
+  updateUpcomingSourceUI();
 
 
 
@@ -1153,10 +1154,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.language = newLang;
       chrome.storage.local.set({ language: newLang });
       applyI18N(newLang);
+      renderUserProfilesUI();
     });
   }
   // Sync sites toggles and actions
-  const sites = ['google', 'letterboxd', 'imdb', 'tmdb', 'rt', 'metacritic', 'trakt'];
+  const sites = ['google', 'letterboxd', 'imdb', 'tmdb', 'rt', 'metacritic', 'trakt', 'tvt'];
   sites.forEach(site => {
     const el = $(`site-${site}`);
     if (el) el.checked = state.sitesEnabled[site] !== false;
@@ -1211,12 +1213,155 @@ document.addEventListener('DOMContentLoaded', async () => {
   initAvatarPicker();
   initSettingsAvatarPicker();
   setupAddonManagerListeners();
+  initWhatsNew(localCache);
 
-  // تحديث الإضافات تلقائياً في الخلفية عند كل فتح للإضافة
+  // تحديث الإضافات والبروفايلات تلقائياً في الخلفية عند كل فتح للإضافة
   if (state.auth?.authKey) {
     loadAndRenderAddons().catch(() => {});
+    refreshUserProfiles().catch(() => {});
   }
 });
+
+// ==================== What's New Showcase ====================
+let wnCurrentSlide = 0;
+let wnOpenedSource = 'auto';
+const WN_TOTAL_SLIDES = 6;
+
+function getCurrentExtensionVersion() {
+  try {
+    return chrome.runtime.getManifest()?.version || '1.7.0';
+  } catch (_) {
+    return '1.7.0';
+  }
+}
+
+function setWhatsNewSlide(index) {
+  wnCurrentSlide = Math.max(0, Math.min(WN_TOTAL_SLIDES - 1, index));
+  $$('#whats-new-modal .wn-slide').forEach((slide, i) => {
+    slide.classList.toggle('active', i === wnCurrentSlide);
+  });
+  $$('#wn-dots .wn-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === wnCurrentSlide);
+  });
+  const progress = $('wn-progress-fill');
+  if (progress) {
+    progress.style.width = `${((wnCurrentSlide + 1) / WN_TOTAL_SLIDES) * 100}%`;
+  }
+  const prevBtn = $('wn-prev-btn');
+  const nextBtn = $('wn-next-btn');
+  const doneBtn = $('wn-done-btn');
+  if (prevBtn) prevBtn.classList.toggle('hidden', wnCurrentSlide === 0);
+  if (nextBtn) nextBtn.classList.toggle('hidden', wnCurrentSlide === WN_TOTAL_SLIDES - 1);
+  if (doneBtn) doneBtn.classList.toggle('hidden', wnCurrentSlide !== WN_TOTAL_SLIDES - 1);
+}
+
+function setWhatsNewTvtShotLang(shotLang = 'ar') {
+  const isEn = shotLang === 'en';
+  const arImg = $('wn-tvt-shot-ar');
+  const enImg = $('wn-tvt-shot-en');
+  const urlEl = $('wn-tvt-shot-url');
+  if (arImg) arImg.classList.toggle('active', !isEn);
+  if (enImg) enImg.classList.toggle('active', isEn);
+  if (urlEl) urlEl.textContent = isEn ? 'tvt.watch/show/688' : 'tvt.watch/ar/show/688';
+  $$('.wn-tvt-lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.wnTvtLang === (isEn ? 'en' : 'ar'));
+  });
+}
+
+function openWhatsNewModal(source = 'auto') {
+  wnOpenedSource = source;
+  const pill = $('wn-version-pill');
+  if (pill) pill.textContent = `v${getCurrentExtensionVersion()}`;
+  setWhatsNewTvtShotLang(state.language === 'en' ? 'en' : 'ar');
+  setWhatsNewSlide(0);
+  const modal = $('whats-new-modal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeWhatsNewModal() {
+  const modal = $('whats-new-modal');
+  if (modal) modal.classList.add('hidden');
+
+  const ver = getCurrentExtensionVersion();
+  const payload = { whatsNewAutoShownVersion: ver };
+  if (wnOpenedSource === 'icon') {
+    payload.whatsNewIconDismissedVersion = ver;
+    const headerBtn = $('whats-new-header-btn');
+    if (headerBtn) headerBtn.classList.add('hidden');
+    setTimeout(() => syncTabIndicator(), 10);
+  }
+  chrome.storage.local.set(payload);
+}
+
+function initWhatsNew(localCache = {}) {
+  const ver = getCurrentExtensionVersion();
+  const pill = $('wn-version-pill');
+  if (pill) pill.textContent = `v${ver}`;
+
+  const headerBtn = $('whats-new-header-btn');
+  const shouldShowIcon = localCache.whatsNewIconDismissedVersion !== ver;
+  if (headerBtn) {
+    headerBtn.classList.toggle('hidden', !shouldShowIcon);
+    if (shouldShowIcon) {
+      setTimeout(() => syncTabIndicator(), 15);
+    }
+    headerBtn.addEventListener('click', () => {
+      // Persist dismissal immediately so the icon disappears after this second look
+      chrome.storage.local.set({
+        whatsNewAutoShownVersion: ver,
+        whatsNewIconDismissedVersion: ver
+      });
+      openWhatsNewModal('icon');
+    });
+  }
+
+  const settingsWhatsNewBtn = $('settings-whats-new-btn');
+  if (settingsWhatsNewBtn) {
+    settingsWhatsNewBtn.addEventListener('click', () => openWhatsNewModal('settings'));
+  }
+
+  const versionDisplay = $('extension-version-display');
+  if (versionDisplay) {
+    versionDisplay.style.cursor = 'pointer';
+    versionDisplay.title = I18N[state.language || 'ar']?.whats_new_btn_title || "What's New";
+    versionDisplay.addEventListener('click', () => openWhatsNewModal('settings'));
+  }
+
+  const closeX = $('wn-close-x');
+  const doneBtn = $('wn-done-btn');
+  const prevBtn = $('wn-prev-btn');
+  const nextBtn = $('wn-next-btn');
+  const modal = $('whats-new-modal');
+
+  if (closeX) closeX.addEventListener('click', closeWhatsNewModal);
+  if (doneBtn) doneBtn.addEventListener('click', closeWhatsNewModal);
+  if (prevBtn) prevBtn.addEventListener('click', () => setWhatsNewSlide(wnCurrentSlide - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => setWhatsNewSlide(wnCurrentSlide + 1));
+
+  $$('#wn-dots .wn-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const idx = Number(dot.dataset.wnDot || 0);
+      setWhatsNewSlide(idx);
+    });
+  });
+
+  $$('.wn-tvt-lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setWhatsNewTvtShotLang(btn.dataset.wnTvtLang || 'ar');
+    });
+  });
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeWhatsNewModal();
+    });
+  }
+
+  const isSettingsTabRedirect = window.location.search.includes('settingsTab=');
+  if (!isSettingsTabRedirect && localCache.whatsNewAutoShownVersion !== ver) {
+    setTimeout(() => openWhatsNewModal('auto'), 120);
+  }
+}
 
 
 // ==================== Saved Accounts Rendering ====================
@@ -1280,10 +1425,17 @@ function renderSavedAccounts(accounts) {
     // Click handler for login
     card.querySelector('.saved-account-info').addEventListener('click', async () => {
       setLoginLoading(true);
-      state.auth = acc.auth;
-      await chrome.storage.local.set({ stremio_auth: acc.auth });
+      state.auth = {
+        ...acc.auth,
+        masterKey: acc.auth?.masterKey || (!acc.auth?.parentId ? acc.auth?.authKey : null)
+      };
+      state.profiles = Array.isArray(state.auth.profiles) ? state.auth.profiles : [];
+      AddonManager.reset();
+      await chrome.storage.local.set({ stremio_auth: state.auth });
       showScreen('main');
       await loadLibrary(true); // force refresh since we might be logging into a different account
+      loadAndRenderAddons().catch(() => {});
+      refreshUserProfiles().catch(() => {});
       setLoginLoading(false);
     });
 
@@ -1390,56 +1542,580 @@ function showScreen(name) {
       emailEl.textContent = state.auth?.email || 'غير معروف';
     }
 
-    const acc = (state.saved_accounts || []).find(a => a.email === state.auth?.email);
-    const avatarContainer = document.querySelector('.account-avatar');
-    if (avatarContainer) {
-      const editOverlayHtml = `<div class="avatar-edit-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); height: 16px; display: flex; align-items: center; justify-content: center;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></div>`;
-      if (acc && acc.avatar_id && window.AVATARS) {
-        const av = window.AVATARS.find(a => a.id === acc.avatar_id);
-        if (av) {
-          avatarContainer.style.backgroundColor = av.bg_color;
-          avatarContainer.innerHTML = `<img src="../assets/avatars/${av.storage_path}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" alt="${av.display_name}">` + editOverlayHtml;
-        }
-      } else {
-        avatarContainer.style.backgroundColor = '';
-        avatarContainer.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>` + editOverlayHtml;
-      }
-    }
-
     // Initialize the tab position on screen open
     setTimeout(() => switchSettingsTab(state.currentSettingsTab || 'general'), 10);
   }
 
   if (name === 'main' || name === 'settings') {
-    const acc = (state.saved_accounts || []).find(a => a.email === state.auth?.email);
-    const homeAvatar = $('home-avatar');
-    const popoverAvatar = $('popover-avatar');
+    renderUserProfilesUI();
+    updateAddonRestrictionUI();
+  }
 
-    if (homeAvatar && popoverAvatar) {
-      if (acc && acc.avatar_id && window.AVATARS) {
-        const av = window.AVATARS.find(a => a.id === acc.avatar_id);
-        if (av) {
-          const imgHtml = `<img src="../assets/avatars/${av.storage_path}" style="width: 100%; height: 100%; object-fit: cover;" alt="${av.display_name}">`;
-          homeAvatar.innerHTML = imgHtml;
-          homeAvatar.style.backgroundColor = av.bg_color;
-          popoverAvatar.innerHTML = imgHtml;
-          popoverAvatar.style.backgroundColor = av.bg_color;
+  if (name === 'main') {
+    setTimeout(() => syncTabIndicator(), 10);
+  }
+}
+
+function syncTabIndicator() {
+  const btn = document.querySelector(`.tab-btn[data-tab="${state.currentTab}"]`);
+  const indicator = document.querySelector('.tab-indicator');
+  if (btn && indicator && btn.offsetWidth > 0) {
+    indicator.style.width = `${btn.offsetWidth}px`;
+    indicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+  }
+}
+
+// ==================== Stremio User Profiles ====================
+function getStremioProfileAvatarUrl(profile) {
+  if (!profile) return null;
+  if (typeof profile.gravatar === 'string' && /^https:\/\/([a-z0-9-]+\.)?gravatar\.com\/avatar\//i.test(profile.gravatar)) {
+    return profile.gravatar;
+  }
+  if (typeof profile.avatar === 'number' && profile.avatar >= 0 && profile.avatar <= 11) {
+    return `https://www.stremio.com/images/avatars/avatar-${profile.avatar}.png`;
+  }
+  return null;
+}
+
+function renderProfileMiniAvatarHtml(profile) {
+  const url = getStremioProfileAvatarUrl(profile);
+  if (url) {
+    return `<div class="profile-mini-avatar"><img src="${escapeHTML(url)}" alt="${escapeHTML(profile.name)}"></div>`;
+  }
+  const initial = (profile?.name || '?').charAt(0).toUpperCase();
+  return `<div class="profile-mini-avatar">${escapeHTML(initial)}</div>`;
+}
+
+function getActiveStremioProfile() {
+  if (!Array.isArray(state.profiles) || state.profiles.length === 0) return null;
+  return state.profiles.find(p => p.selected || p.id === state.auth?.userId) || state.profiles[0];
+}
+
+function renderUserProfilesUI() {
+  const lang = state.language || 'ar';
+  const t = I18N[lang] || I18N.ar;
+  const acc = (state.saved_accounts || []).find(a => a.email === state.auth?.email);
+  const profiles = Array.isArray(state.profiles) ? state.profiles : [];
+  const activeProfile = getActiveStremioProfile();
+  const hasMultipleProfiles = profiles.length > 1;
+  const isSubProfile = Boolean(state.auth?.parentId || (activeProfile && !activeProfile.isMaster));
+
+  // Resolve display avatar: if on a sub-profile with its own Stremio avatar/gravatar, show it;
+  // otherwise prefer saved StremioHub custom avatar, then Stremio profile avatar, then default SVG.
+  const customAv = (acc && acc.avatar_id && window.AVATARS)
+    ? window.AVATARS.find(a => a.id === acc.avatar_id)
+    : null;
+  const stremioAvUrl = activeProfile ? getStremioProfileAvatarUrl(activeProfile) : null;
+
+  const settingsAvatarEl = document.querySelector('.account-avatar');
+  if (settingsAvatarEl) {
+    const editOverlayHtml = `<div class="avatar-edit-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); height: 16px; display: flex; align-items: center; justify-content: center;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></div>`;
+    if (!isSubProfile && customAv) {
+      settingsAvatarEl.style.backgroundColor = customAv.bg_color;
+      settingsAvatarEl.innerHTML = `<img src="../assets/avatars/${customAv.storage_path}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" alt="${escapeHTML(customAv.display_name)}">` + editOverlayHtml;
+    } else if (stremioAvUrl) {
+      settingsAvatarEl.style.backgroundColor = '';
+      settingsAvatarEl.innerHTML = `<img src="${escapeHTML(stremioAvUrl)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" alt="${escapeHTML(activeProfile?.name || 'Profile')}">` + editOverlayHtml;
+    } else if (customAv) {
+      settingsAvatarEl.style.backgroundColor = customAv.bg_color;
+      settingsAvatarEl.innerHTML = `<img src="../assets/avatars/${customAv.storage_path}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" alt="${escapeHTML(customAv.display_name)}">` + editOverlayHtml;
+    } else {
+      settingsAvatarEl.style.backgroundColor = '';
+      settingsAvatarEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>` + editOverlayHtml;
+    }
+  }
+
+  const homeAvatar = $('home-avatar');
+  const popoverAvatar = $('popover-avatar');
+  if (homeAvatar && popoverAvatar) {
+    if (!isSubProfile && customAv) {
+      const imgHtml = `<img src="../assets/avatars/${customAv.storage_path}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHTML(customAv.display_name)}">`;
+      homeAvatar.innerHTML = imgHtml;
+      homeAvatar.style.backgroundColor = customAv.bg_color;
+      popoverAvatar.innerHTML = imgHtml;
+      popoverAvatar.style.backgroundColor = customAv.bg_color;
+    } else if (stremioAvUrl) {
+      const imgHtml = `<img src="${escapeHTML(stremioAvUrl)}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHTML(activeProfile?.name || 'Profile')}">`;
+      homeAvatar.innerHTML = imgHtml;
+      homeAvatar.style.backgroundColor = '';
+      popoverAvatar.innerHTML = imgHtml;
+      popoverAvatar.style.backgroundColor = '';
+    } else if (customAv) {
+      const imgHtml = `<img src="../assets/avatars/${customAv.storage_path}" style="width: 100%; height: 100%; object-fit: cover;" alt="${escapeHTML(customAv.display_name)}">`;
+      homeAvatar.innerHTML = imgHtml;
+      homeAvatar.style.backgroundColor = customAv.bg_color;
+      popoverAvatar.innerHTML = imgHtml;
+      popoverAvatar.style.backgroundColor = customAv.bg_color;
+    } else {
+      homeAvatar.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+      homeAvatar.style.backgroundColor = '';
+      popoverAvatar.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+      popoverAvatar.style.backgroundColor = '';
+    }
+  }
+
+  const popName = $('popover-name');
+  const popEmail = $('popover-email');
+  if (popName && popEmail) {
+    popName.textContent = acc?.name || state.auth?.email || 'حسابي';
+    popEmail.textContent = state.auth?.email || '';
+  }
+
+  const activeName = activeProfile?.name || state.auth?.profileName || '';
+  const badgeText = activeName ? (t.active_profile_label || 'Profile: {name}').replace('{name}', activeName) : '';
+
+  const popBadge = $('popover-profile-badge');
+  if (popBadge) {
+    if (hasMultipleProfiles && badgeText) {
+      popBadge.textContent = badgeText;
+      popBadge.classList.remove('hidden');
+    } else {
+      popBadge.classList.add('hidden');
+    }
+  }
+
+  const settingsBadge = $('settings-active-profile-badge');
+  if (settingsBadge) {
+    if (hasMultipleProfiles && badgeText) {
+      settingsBadge.textContent = badgeText;
+      settingsBadge.classList.remove('hidden');
+    } else {
+      settingsBadge.classList.add('hidden');
+    }
+  }
+
+  if (homeAvatar) {
+    const accountLabel = acc?.name || state.auth?.email || 'Account';
+    homeAvatar.title = (hasMultipleProfiles && activeName) ? `${accountLabel} • ${activeName}` : accountLabel;
+  }
+
+  // Render Popover Profiles List
+  const popSection = $('popover-profiles-section');
+  const popDivider = $('popover-profiles-divider');
+  const popList = $('popover-profiles-list');
+  if (popSection && popDivider && popList) {
+    popList.innerHTML = '';
+    if (hasMultipleProfiles) {
+      popSection.classList.remove('hidden');
+      popDivider.classList.remove('hidden');
+
+      profiles.forEach((prof) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'profile-switch-item' + (prof.selected ? ' active' : '') + (prof.locked ? ' locked' : '');
+
+        const statusIcon = prof.selected
+          ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+          : (prof.locked || prof.hasPin)
+            ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`
+            : '';
+
+        btn.innerHTML = `
+          ${renderProfileMiniAvatarHtml(prof)}
+          <div class="profile-switch-meta">
+            <span class="profile-switch-name">${escapeHTML(prof.name)}</span>
+            ${prof.isMaster ? `<span class="profile-master-tag">${escapeHTML(t.profile_master_badge || 'Master')}</span>` : ''}
+          </div>
+          ${statusIcon ? `<span class="profile-status-icon">${statusIcon}</span>` : ''}
+        `;
+
+        btn.addEventListener('click', () => switchStremioProfile(prof));
+        popList.appendChild(btn);
+      });
+    } else {
+      popSection.classList.add('hidden');
+      popDivider.classList.add('hidden');
+    }
+  }
+
+  // Render Settings Account Card Profiles List
+  const settingsSection = $('settings-profiles-section');
+  const settingsList = $('settings-profiles-list');
+  if (settingsSection && settingsList) {
+    settingsList.innerHTML = '';
+    if (hasMultipleProfiles) {
+      settingsSection.classList.remove('hidden');
+      profiles.forEach((prof) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'settings-profile-pill' + (prof.selected ? ' active' : '') + (prof.locked ? ' locked' : '');
+        const lockSvg = (prof.locked || prof.hasPin) && !prof.selected
+          ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`
+          : '';
+        pill.innerHTML = `
+          ${renderProfileMiniAvatarHtml(prof)}
+          <span>${escapeHTML(prof.name)}</span>
+          ${lockSvg}
+        `;
+        pill.addEventListener('click', () => switchStremioProfile(prof));
+        settingsList.appendChild(pill);
+      });
+    } else {
+      settingsSection.classList.add('hidden');
+    }
+  }
+}
+
+function updateAddonRestrictionUI() {
+  const restricted = state.auth?.canManageAddons === false;
+  const banner = $('addon-profile-restricted-banner');
+  if (banner) {
+    banner.classList.toggle('hidden', !restricted);
+  }
+
+  const controlsToDisable = [
+    'addon-install-url',
+    'addon-install-btn',
+    'addon-sync-btn',
+    'addon-restore-input',
+    'addon-check-updates-btn'
+  ];
+  controlsToDisable.forEach((id) => {
+    const el = $(id);
+    if (el) el.disabled = restricted;
+  });
+
+  const addonsListEl = $('addons-list');
+  if (addonsListEl) {
+    addonsListEl.style.opacity = restricted ? '0.65' : '';
+    addonsListEl.querySelectorAll('.edit-btn, .remove-btn').forEach((btn) => {
+      btn.disabled = restricted;
+    });
+  }
+}
+
+async function refreshUserProfiles() {
+  if (!state.auth?.authKey) return;
+  try {
+    const user = await StremioAPI.getUser(state.auth.authKey);
+    if (!user) return;
+
+    let profiles = StremioAPI.parseUserProfiles(user);
+    const masterKey = state.auth.masterKey || (!user.parent_id ? state.auth.authKey : null);
+
+    // Fallback: if currently on a sub-profile and sub-profile getUser omitted userProfiles, fetch via masterKey
+    if (profiles.length === 0 && masterKey && masterKey !== state.auth.authKey) {
+      try {
+        const masterUser = await StremioAPI.getUser(masterKey);
+        if (masterUser) {
+          profiles = StremioAPI.parseUserProfiles(masterUser).map(p => ({
+            ...p,
+            selected: p.id === user._id
+          }));
         }
-      } else {
-        const defaultSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
-        homeAvatar.innerHTML = defaultSvg;
-        homeAvatar.style.backgroundColor = '';
-        popoverAvatar.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
-        popoverAvatar.style.backgroundColor = '';
-      }
+      } catch (_) {}
     }
 
-    const popName = $('popover-name');
-    const popEmail = $('popover-email');
-    if (popName && popEmail) {
-      popName.textContent = acc?.name || state.auth?.email || 'حسابي';
-      popEmail.textContent = state.auth?.email || '';
+    const activeProfile = profiles.find(p => p.selected) || null;
+
+    state.profiles = profiles;
+    state.auth = {
+      ...state.auth,
+      masterKey,
+      email: user.email || state.auth.email,
+      userId: user._id || state.auth.userId,
+      parentId: user.parent_id || null,
+      profileName: activeProfile?.name || null,
+      canManageAddons: activeProfile ? activeProfile.canManageAddons : true,
+      profileAvatar: activeProfile?.avatar ?? null,
+      profileGravatar: activeProfile?.gravatar || null,
+      profiles
+    };
+
+    await chrome.storage.local.set({ stremio_auth: state.auth });
+    renderUserProfilesUI();
+    updateAddonRestrictionUI();
+  } catch (err) {
+    console.warn('[StremioHub] refreshUserProfiles failed:', err);
+  }
+}
+
+function getPinDigitBoxes() {
+  return Array.from(document.querySelectorAll('#profile-pin-boxes .pin-digit-box'));
+}
+
+function clearPinDigitBoxes() {
+  const boxesContainer = $('profile-pin-boxes');
+  if (boxesContainer) boxesContainer.classList.remove('error', 'shake');
+  getPinDigitBoxes().forEach((box) => {
+    box.value = '';
+    box.disabled = false;
+    box.classList.remove('filled');
+  });
+}
+
+function openProfilePinModal(profile) {
+  const modal = $('profile-pin-modal');
+  const boxes = getPinDigitBoxes();
+  const errEl = $('profile-pin-error');
+  const loadingEl = $('profile-pin-loading');
+  const targetEl = $('profile-pin-target');
+  if (!modal || boxes.length === 0) return;
+
+  state.pendingPinProfile = profile;
+  clearPinDigitBoxes();
+  if (loadingEl) loadingEl.classList.add('hidden');
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+  if (targetEl) {
+    targetEl.innerHTML = `
+      <div class="pin-avatar-wrap">
+        ${renderProfileMiniAvatarHtml(profile)}
+        <span class="pin-lock-dot">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </span>
+      </div>
+      <span class="pin-target-name">${escapeHTML(profile.name)}</span>
+    `;
+  }
+  modal.classList.remove('hidden');
+  setTimeout(() => boxes[0]?.focus(), 60);
+}
+
+function setupProfilePinModal() {
+  const modal = $('profile-pin-modal');
+  const boxesContainer = $('profile-pin-boxes');
+  const boxes = getPinDigitBoxes();
+  const closeBtn = $('close-profile-pin-btn');
+  const closeX = $('close-profile-pin-x');
+  const errEl = $('profile-pin-error');
+  const loadingEl = $('profile-pin-loading');
+  if (!modal || !boxesContainer || boxes.length === 0) return;
+
+  let isSubmitting = false;
+
+  const closeModal = () => {
+    isSubmitting = false;
+    modal.classList.add('hidden');
+    state.pendingPinProfile = null;
+    clearPinDigitBoxes();
+    if (loadingEl) loadingEl.classList.add('hidden');
+    if (errEl) errEl.classList.add('hidden');
+  };
+
+  const triggerAutoSubmit = async () => {
+    if (isSubmitting) return;
+    const pin = boxes.map(b => b.value).join('');
+    if (pin.length !== boxes.length) return;
+
+    const profile = state.pendingPinProfile;
+    if (!profile) {
+      closeModal();
+      return;
     }
+
+    const t = I18N[state.language || 'ar'] || I18N.ar;
+    isSubmitting = true;
+    boxesContainer.classList.remove('error', 'shake');
+    if (errEl) errEl.classList.add('hidden');
+    if (loadingEl) loadingEl.classList.remove('hidden');
+    boxes.forEach(b => { b.disabled = true; });
+
+    try {
+      const ok = await switchStremioProfile(profile, pin, true);
+      if (ok) {
+        closeModal();
+        return;
+      }
+
+      // Wrong PIN: shake, show error, clear and refocus first box
+      if (loadingEl) loadingEl.classList.add('hidden');
+      if (errEl) {
+        errEl.textContent = t.profile_pin_wrong || 'Incorrect PIN';
+        errEl.classList.remove('hidden');
+      }
+      boxes.forEach(b => { b.disabled = false; });
+      boxesContainer.classList.add('error', 'shake');
+      setTimeout(() => {
+        if (state.pendingPinProfile) {
+          boxes.forEach(b => {
+            b.value = '';
+            b.classList.remove('filled');
+          });
+          boxesContainer.classList.remove('shake');
+          boxes[0]?.focus();
+        }
+      }, 360);
+    } finally {
+      isSubmitting = false;
+    }
+  };
+
+  boxes.forEach((box, idx) => {
+    box.addEventListener('input', (e) => {
+      if (isSubmitting) return;
+      boxesContainer.classList.remove('error', 'shake');
+      if (errEl) errEl.classList.add('hidden');
+
+      const digits = e.target.value.replace(/\D/g, '');
+      if (!digits) {
+        box.value = '';
+        box.classList.remove('filled');
+        return;
+      }
+
+      // Handle multi-digit input (e.g. autofill/paste into a single box)
+      if (digits.length > 1) {
+        for (let i = 0; i < boxes.length; i++) {
+          const ch = digits[i] || '';
+          boxes[i].value = ch;
+          boxes[i].classList.toggle('filled', Boolean(ch));
+        }
+        const nextEmpty = boxes.findIndex(b => !b.value);
+        if (nextEmpty === -1) {
+          triggerAutoSubmit();
+        } else {
+          boxes[nextEmpty].focus();
+        }
+        return;
+      }
+
+      box.value = digits;
+      box.classList.add('filled');
+
+      if (idx < boxes.length - 1) {
+        boxes[idx + 1].focus();
+      } else {
+        triggerAutoSubmit();
+      }
+    });
+
+    box.addEventListener('keydown', (e) => {
+      if (isSubmitting) return;
+      if (e.key === 'Backspace') {
+        if (box.value) {
+          box.value = '';
+          box.classList.remove('filled');
+          boxesContainer.classList.remove('error');
+          if (errEl) errEl.classList.add('hidden');
+        } else if (idx > 0) {
+          boxes[idx - 1].value = '';
+          boxes[idx - 1].classList.remove('filled');
+          boxes[idx - 1].focus();
+        }
+        e.preventDefault();
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        boxes[idx - 1].focus();
+        e.preventDefault();
+      } else if (e.key === 'ArrowRight' && idx < boxes.length - 1) {
+        boxes[idx + 1].focus();
+        e.preventDefault();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    box.addEventListener('paste', (e) => {
+      if (isSubmitting) return;
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      const digits = pasted.replace(/\D/g, '').slice(0, boxes.length);
+      if (!digits) return;
+      boxesContainer.classList.remove('error', 'shake');
+      if (errEl) errEl.classList.add('hidden');
+      for (let i = 0; i < boxes.length; i++) {
+        const ch = digits[i] || '';
+        boxes[i].value = ch;
+        boxes[i].classList.toggle('filled', Boolean(ch));
+      }
+      if (digits.length === boxes.length) {
+        triggerAutoSubmit();
+      } else {
+        boxes[Math.min(digits.length, boxes.length - 1)].focus();
+      }
+    });
+
+    box.addEventListener('focus', () => box.select());
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (closeX) closeX.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal && !isSubmitting) closeModal();
+  });
+}
+
+async function switchStremioProfile(profile, pin = '', fromPinModal = false) {
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+  const accountPopover = $('account-popover');
+
+  if (!profile || profile.selected) {
+    if (accountPopover) accountPopover.classList.add('hidden');
+    return true;
+  }
+
+  if (profile.locked) {
+    showToast(t.profile_locked || 'This profile is currently locked', 'error');
+    return false;
+  }
+
+  if (profile.hasPin && !pin) {
+    if (accountPopover) accountPopover.classList.add('hidden');
+    openProfilePinModal(profile);
+    return false;
+  }
+
+  const masterKey = state.auth?.masterKey || (!state.auth?.parentId ? state.auth?.authKey : null);
+  if (!masterKey) {
+    showToast(t.profile_no_master_key || 'Please log in again to enable profile switching', 'error');
+    return false;
+  }
+
+  try {
+    const authRes = await StremioAPI.authenticateProfile(masterKey, profile.id, pin);
+    const updatedProfiles = state.profiles.map(p => ({
+      ...p,
+      selected: p.id === profile.id
+    }));
+
+    const newAuth = {
+      ...state.auth,
+      authKey: authRes.authKey,
+      masterKey,
+      email: authRes.user?.email || state.auth.email,
+      userId: authRes.user?._id || profile.id,
+      parentId: authRes.user?.parent_id || (profile.isMaster ? null : state.auth.parentId || state.auth.userId),
+      profileName: profile.name,
+      canManageAddons: profile.canManageAddons,
+      profileAvatar: profile.avatar,
+      profileGravatar: profile.gravatar,
+      profiles: updatedProfiles
+    };
+
+    state.auth = newAuth;
+    state.profiles = updatedProfiles;
+    state.stremioNotifications = null;
+    state.upcomingEpisodes = [];
+    state.upcomingLoadedFor = null;
+    AddonManager.reset();
+
+    await chrome.storage.local.set({ stremio_auth: newAuth });
+    await chrome.storage.local.remove(['library_cache', 'addonUpdates', 'addonUpdatesCheckedAt']);
+    try {
+      await chrome.action.setBadgeText({ text: '' });
+    } catch (_) {}
+
+    if (accountPopover) accountPopover.classList.add('hidden');
+
+    renderUserProfilesUI();
+    updateAddonRestrictionUI();
+
+    await Promise.allSettled([
+      loadLibrary(true),
+      loadAndRenderAddons()
+    ]);
+    initAddonUpdatesUI();
+
+    showToast((t.profile_switched || 'Switched to {name} ✓').replace('{name}', profile.name), 'success');
+    return true;
+  } catch (err) {
+    console.error('[StremioHub] Profile switch error:', err);
+    if (!fromPinModal) {
+      showToast(err.message || t.profile_switch_failed || 'Failed to switch profile', 'error');
+    }
+    return false;
   }
 }
 
@@ -1533,7 +2209,11 @@ function setupEventListeners() {
   if (homeAvatarBtn && accountPopover) {
     homeAvatarBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      const willOpen = accountPopover.classList.contains('hidden');
       accountPopover.classList.toggle('hidden');
+      if (willOpen) {
+        refreshUserProfiles().catch(() => {});
+      }
     });
 
     document.addEventListener('click', (e) => {
@@ -1571,6 +2251,8 @@ function setupEventListeners() {
     avatarPickerGroup.style.display = saveAccountCheckbox.checked ? 'flex' : 'none';
   }
 
+
+  setupProfilePinModal();
 
   // Change Avatar in Settings Logic
   const settingsAvatar = $('settings-avatar');
@@ -1744,6 +2426,7 @@ function setupEventListeners() {
   $('search-toggle').addEventListener('click', toggleSearch);
   $('settings-btn').addEventListener('click', () => {
     showScreen('settings');
+    refreshUserProfiles().catch(() => {});
     // تحميل الإضافات تلقائياً عند فتح الإعدادات
     // يضمن ظهور الإضافات دائماً دون الحاجة للضغط على زر ريفريش
     setTimeout(() => {
@@ -1824,6 +2507,12 @@ function setupEventListeners() {
       } else if (state.popupSize === 'mini') {
         document.body.classList.add('mini-mode');
       }
+      setTimeout(() => {
+        syncTabIndicator();
+        if (state.currentScreen === 'settings') {
+          switchSettingsTab(state.currentSettingsTab || 'general');
+        }
+      }, 20);
     });
   }
 
@@ -1868,7 +2557,7 @@ function setupEventListeners() {
     });
   }
 
-  const sites = ['google', 'letterboxd', 'imdb', 'tmdb', 'rt', 'metacritic', 'trakt'];
+  const sites = ['google', 'letterboxd', 'imdb', 'tmdb', 'rt', 'metacritic', 'trakt', 'tvt'];
   sites.forEach(site => {
     const el = $(`site-${site}`);
     if (el) {
@@ -1906,11 +2595,286 @@ function setupEventListeners() {
       loadLibrary(false);
     });
   });
+
+  const genreSelect = $('filter-genre-select');
+  if (genreSelect) {
+    genreSelect.addEventListener('change', (e) => {
+      state.libraryGenre = e.target.value || 'all';
+      chrome.storage.local.set({ libraryGenre: state.libraryGenre });
+      loadLibrary(false);
+    });
+  }
+
+  const yearSelect = $('filter-year-select');
+  if (yearSelect) {
+    yearSelect.addEventListener('change', (e) => {
+      state.libraryYear = e.target.value || 'all';
+      chrome.storage.local.set({ libraryYear: state.libraryYear });
+      loadLibrary(false);
+    });
+  }
+
+  const extExportBtn = $('ext-export-settings-btn');
+  if (extExportBtn) {
+    extExportBtn.addEventListener('click', exportExtensionSettings);
+  }
+
+  const extImportInput = $('ext-import-settings-input');
+  if (extImportInput) {
+    extImportInput.addEventListener('click', (e) => {
+      const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
+      const isFullTab = window.location.search.includes('settingsTab=');
+      if (isFirefox && !isFullTab) {
+        e.preventDefault();
+        const t = I18N[state.language || 'ar'];
+        alert(t.firefox_popup_warning || 'في متصفح فايرفوكس، سيتم فتح الإعدادات في علامة تبويب جديدة لاختيار الملف لكي لا تُغلق النافذة.');
+        chrome.tabs.create({ url: chrome.runtime.getURL('popup/popup.html?settingsTab=general') });
+      }
+    });
+
+    extImportInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      await importExtensionSettings(file);
+      e.target.value = '';
+    });
+  }
+
+  // Upcoming Calendar Source Switch (Library vs Explore TMDB)
+  $$('.upcoming-source-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.upcomingSource === 'tmdb' ? 'tmdb' : 'library';
+      state.upcomingSource = src;
+      chrome.storage.local.set({ upcomingSource: src });
+      updateUpcomingSourceUI();
+      loadUpcomingActiveSource(false);
+    });
+  });
+
+  // Quick TMDB key setup inside Upcoming tab
+  const quickTmdbSaveBtn = $('upcoming-tmdb-save-btn');
+  const quickTmdbInput = $('upcoming-tmdb-key-input');
+  const handleQuickTmdbSave = async () => {
+    const val = quickTmdbInput?.value?.trim() || '';
+    if (!val) {
+      const t = I18N[state.language || 'ar'] || I18N.ar;
+      showToast(t.api_test_empty || 'أدخل المفتاح أولاً', 'error');
+      return;
+    }
+    const ok = await saveAndVerifyTmdbKey(val, quickTmdbSaveBtn);
+    if (ok) {
+      loadUpcomingActiveSource(true);
+    }
+  };
+  if (quickTmdbSaveBtn) {
+    quickTmdbSaveBtn.addEventListener('click', handleQuickTmdbSave);
+  }
+  if (quickTmdbInput) {
+    quickTmdbInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleQuickTmdbSave();
+    });
+  }
+
+  const upcomingOpenSettingsBtn = $('upcoming-open-settings-btn');
+  if (upcomingOpenSettingsBtn) {
+    upcomingOpenSettingsBtn.addEventListener('click', () => {
+      showScreen('settings');
+      switchSettingsTab('general');
+    });
+  }
+
+  // Settings TMDB Key input & test button
+  const settingTmdbInput = $('setting-tmdb-key');
+  if (settingTmdbInput) {
+    let tmdbSaveTimer;
+    settingTmdbInput.addEventListener('input', (e) => {
+      clearTimeout(tmdbSaveTimer);
+      tmdbSaveTimer = setTimeout(() => {
+        const val = e.target.value.trim();
+        state.tmdbApiKey = val;
+        state.tmdbUpcomingLoadedForKey = null;
+        chrome.storage.local.set({ tmdbApiKey: val });
+        updateUpcomingSourceUI();
+      }, 600);
+    });
+  }
+
+  const testTmdbBtn = $('sh-test-tmdb');
+  if (testTmdbBtn) {
+    testTmdbBtn.addEventListener('click', async () => {
+      const val = $('setting-tmdb-key')?.value?.trim() || '';
+      await saveAndVerifyTmdbKey(val, testTmdbBtn, $('sh-tmdb-test-result'));
+    });
+  }
+
+  // Detail description source toggle (TMDB Arabic vs Addon original)
+  const descSourceBtn = $('btn-desc-source');
+  if (descSourceBtn) {
+    descSourceBtn.addEventListener('click', () => {
+      if (!state.currentTmdbDetail?.arabicOverview) return;
+      const nextMode = state.currentDescMode === 'tmdb' ? 'addon' : 'tmdb';
+      state.preferTmdbArabicDesc = nextMode === 'tmdb';
+      chrome.storage.local.set({ preferTmdbArabicDesc: state.preferTmdbArabicDesc });
+      applyDetailDescriptionMode(nextMode);
+    });
+  }
+
+  // TMDB Calendar Customize Panel
+  const tmdbCustomizeBtn = $('upcoming-tmdb-customize-btn');
+  const tmdbFiltersPanel = $('upcoming-tmdb-filters-panel');
+  if (tmdbCustomizeBtn && tmdbFiltersPanel) {
+    tmdbCustomizeBtn.addEventListener('click', () => {
+      const willOpen = tmdbFiltersPanel.classList.contains('hidden');
+      tmdbFiltersPanel.classList.toggle('hidden', !willOpen);
+      tmdbCustomizeBtn.classList.toggle('active', willOpen);
+    });
+  }
+
+  const bindTmdbCalFilter = (elId, key) => {
+    const el = $(elId);
+    if (!el) return;
+    el.addEventListener('change', (e) => {
+      state.tmdbCalendarPrefs[key] = e.target.value;
+      chrome.storage.local.set({ tmdbCalendarPrefs: state.tmdbCalendarPrefs });
+      syncTmdbCalendarFiltersUI();
+      if (state.upcomingSource === 'tmdb' && state.tmdbApiKey) {
+        fetchTmdbUpcoming(true);
+      }
+    });
+  };
+  bindTmdbCalFilter('tmdb-cal-type', 'mediaType');
+  bindTmdbCalFilter('tmdb-cal-days', 'days');
+  bindTmdbCalFilter('tmdb-cal-genre', 'genre');
+  bindTmdbCalFilter('tmdb-cal-lang', 'originalLang');
+  bindTmdbCalFilter('tmdb-cal-rating', 'minRating');
+
+  const tmdbCalResetBtn = $('tmdb-cal-reset-btn');
+  if (tmdbCalResetBtn) {
+    tmdbCalResetBtn.addEventListener('click', () => {
+      state.tmdbCalendarPrefs = {
+        mediaType: 'all',
+        days: '30',
+        genre: 'all',
+        originalLang: 'all',
+        minRating: '0'
+      };
+      chrome.storage.local.set({ tmdbCalendarPrefs: state.tmdbCalendarPrefs });
+      syncTmdbCalendarFiltersUI();
+      if (state.upcomingSource === 'tmdb' && state.tmdbApiKey) {
+        fetchTmdbUpcoming(true);
+      }
+    });
+  }
+}
+
+function syncTmdbCalendarFiltersUI() {
+  const p = state.tmdbCalendarPrefs || {};
+  if ($('tmdb-cal-type')) $('tmdb-cal-type').value = p.mediaType || 'all';
+  if ($('tmdb-cal-days')) $('tmdb-cal-days').value = String(p.days || '30');
+  if ($('tmdb-cal-genre')) $('tmdb-cal-genre').value = p.genre || 'all';
+  if ($('tmdb-cal-lang')) $('tmdb-cal-lang').value = p.originalLang || 'all';
+  if ($('tmdb-cal-rating')) $('tmdb-cal-rating').value = String(p.minRating || '0');
+
+  const hasActiveFilter = (p.mediaType && p.mediaType !== 'all')
+    || (p.days && String(p.days) !== '30')
+    || (p.genre && p.genre !== 'all')
+    || (p.originalLang && p.originalLang !== 'all')
+    || (p.minRating && String(p.minRating) !== '0');
+
+  const dot = $('upcoming-tmdb-filter-dot');
+  if (dot) dot.classList.toggle('hidden', !hasActiveFilter);
+}
+
+function updateUpcomingSourceUI() {
+  $$('.upcoming-source-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.upcomingSource === (state.upcomingSource || 'library'));
+  });
+  const setupCard = $('upcoming-tmdb-setup');
+  const listEl = $('upcoming-list');
+  const customizeBtn = $('upcoming-tmdb-customize-btn');
+  const filtersPanel = $('upcoming-tmdb-filters-panel');
+  const isTmdbWithKey = state.upcomingSource === 'tmdb' && Boolean(state.tmdbApiKey);
+  const needsKey = state.upcomingSource === 'tmdb' && !state.tmdbApiKey;
+
+  if (customizeBtn) customizeBtn.classList.toggle('hidden', !isTmdbWithKey);
+  if (filtersPanel && !isTmdbWithKey) {
+    filtersPanel.classList.add('hidden');
+    if (customizeBtn) customizeBtn.classList.remove('active');
+  }
+  if (setupCard) setupCard.classList.toggle('hidden', !needsKey);
+  if (listEl && needsKey) {
+    listEl.innerHTML = '';
+    listEl.classList.add('hidden');
+  } else if (listEl) {
+    listEl.classList.remove('hidden');
+  }
+}
+
+async function saveAndVerifyTmdbKey(rawKey, btnEl = null, resultBox = null) {
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+  const key = (rawKey || '').trim();
+  if (!key) {
+    if (resultBox) {
+      resultBox.style.display = 'block';
+      resultBox.style.background = 'rgba(239,68,68,0.15)';
+      resultBox.style.color = '#f87171';
+      resultBox.textContent = t.api_test_empty || 'أدخل المفتاح أولاً';
+      setTimeout(() => { resultBox.style.display = 'none'; }, 3000);
+    } else {
+      showToast(t.api_test_empty || 'أدخل المفتاح أولاً', 'error');
+    }
+    return false;
+  }
+
+  const prevText = btnEl ? btnEl.textContent : '';
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = t.api_testing || '...';
+  }
+
+  try {
+    await TMDB.testKey(key);
+    state.tmdbApiKey = key;
+    state.tmdbUpcomingLoadedForKey = null;
+    await chrome.storage.local.set({ tmdbApiKey: key });
+    if ($('setting-tmdb-key')) $('setting-tmdb-key').value = key;
+    if ($('upcoming-tmdb-key-input')) $('upcoming-tmdb-key-input').value = '';
+    updateUpcomingSourceUI();
+
+    const okMsg = t.tmdb_test_ok || '✓ مفتاح TMDB يعمل بنجاح';
+    if (resultBox) {
+      resultBox.style.display = 'block';
+      resultBox.style.background = 'rgba(16,185,129,0.15)';
+      resultBox.style.color = '#34d399';
+      resultBox.textContent = okMsg;
+      setTimeout(() => { resultBox.style.display = 'none'; }, 4000);
+    } else {
+      showToast(okMsg, 'success');
+    }
+    return true;
+  } catch (err) {
+    const errMsg = (t.tmdb_test_err || '✗ مفتاح TMDB غير صالح: {error}').replace('{error}', err.message || '');
+    if (resultBox) {
+      resultBox.style.display = 'block';
+      resultBox.style.background = 'rgba(239,68,68,0.15)';
+      resultBox.style.color = '#f87171';
+      resultBox.textContent = errMsg;
+      setTimeout(() => { resultBox.style.display = 'none'; }, 5000);
+    } else {
+      showToast(errMsg, 'error');
+    }
+    return false;
+  } finally {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = prevText;
+    }
+  }
 }
 
 function updateLibrarySortUI() {
   const bar = $('library-sort-bar');
-  if (state.showLibrarySort && state.currentTab !== 'search-results') {
+  if (state.showLibrarySort && state.currentTab !== 'search-results' && state.currentTab !== 'upcoming') {
     bar.classList.remove('hidden');
   } else {
     bar.classList.add('hidden');
@@ -1931,6 +2895,65 @@ function updateLibrarySortUI() {
       b.classList.remove('active');
     }
   });
+
+  const genreSelect = $('filter-genre-select');
+  if (genreSelect && Array.from(genreSelect.options).some(o => o.value === state.libraryGenre)) {
+    genreSelect.value = state.libraryGenre;
+  }
+  const yearSelect = $('filter-year-select');
+  if (yearSelect && Array.from(yearSelect.options).some(o => o.value === state.libraryYear)) {
+    yearSelect.value = state.libraryYear;
+  }
+}
+
+function populateLibraryFilterSelects(genres = [], years = []) {
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+
+  const genreSelect = $('filter-genre-select');
+  if (genreSelect) {
+    const prev = state.libraryGenre || 'all';
+    genreSelect.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.setAttribute('data-i18n', 'filter_all_genres');
+    allOpt.textContent = t.filter_all_genres || 'All Genres';
+    genreSelect.appendChild(allOpt);
+
+    genres.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g;
+      opt.textContent = g;
+      genreSelect.appendChild(opt);
+    });
+
+    if (prev !== 'all' && !genres.includes(prev)) {
+      state.libraryGenre = 'all';
+    }
+    genreSelect.value = state.libraryGenre;
+  }
+
+  const yearSelect = $('filter-year-select');
+  if (yearSelect) {
+    const prev = state.libraryYear || 'all';
+    yearSelect.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.setAttribute('data-i18n', 'filter_all_years');
+    allOpt.textContent = t.filter_all_years || 'All Years';
+    yearSelect.appendChild(allOpt);
+
+    years.forEach(y => {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = y;
+      yearSelect.appendChild(opt);
+    });
+
+    if (prev !== 'all' && !years.includes(prev)) {
+      state.libraryYear = 'all';
+    }
+    yearSelect.value = state.libraryYear;
+  }
 }
 
 // ==================== Login ====================
@@ -1950,17 +2973,32 @@ async function handleLogin() {
   try {
     const authResult = await StremioAPI.login(email, password);
     if (authResult) {
+      const profiles = authResult.user ? StremioAPI.parseUserProfiles(authResult.user) : [];
+      const activeProfile = profiles.find(p => p.selected) || null;
+      const cleanAuth = {
+        authKey: authResult.authKey,
+        masterKey: authResult.masterKey || authResult.authKey,
+        email: authResult.email,
+        userId: authResult.userId,
+        parentId: authResult.parentId || null,
+        profileName: activeProfile?.name || null,
+        canManageAddons: activeProfile ? activeProfile.canManageAddons : true,
+        profileAvatar: activeProfile?.avatar ?? null,
+        profileGravatar: activeProfile?.gravatar || null,
+        profiles
+      };
+
       if (saveAccount) {
         const { saved_accounts } = await chrome.storage.local.get(['saved_accounts']);
         let accounts = saved_accounts || [];
 
         // Remove existing account with same email if present
-        accounts = accounts.filter(acc => acc.email !== authResult.email);
+        accounts = accounts.filter(acc => acc.email !== cleanAuth.email);
 
         accounts.push({
-          email: authResult.email,
+          email: cleanAuth.email,
           name: accountName,
-          auth: authResult,
+          auth: cleanAuth,
           avatar_id: window.selectedAvatarId || null
         });
 
@@ -1969,11 +3007,14 @@ async function handleLogin() {
         state.saved_accounts = accounts;
       }
 
-      state.auth = authResult;
-      await chrome.storage.local.set({ stremio_auth: authResult });
+      state.auth = cleanAuth;
+      state.profiles = profiles;
+      await chrome.storage.local.set({ stremio_auth: cleanAuth });
       showScreen('main');
       setTimeout(() => switchTab(state.currentTab || 'movies'), 50);
-      await loadLibrary();
+      await loadLibrary(true);
+      loadAndRenderAddons().catch(() => {});
+      refreshUserProfiles().catch(() => {});
     } else {
       showLoginError(I18N[state.language || 'ar'].msg_invalid_credentials);
     }
@@ -2003,9 +3044,18 @@ function showLoginError(msg) {
 
 // ==================== Logout ====================
 async function handleLogout() {
-  await chrome.storage.local.remove(['stremio_auth', 'library_cache']);
+  await chrome.storage.local.remove(['stremio_auth', 'library_cache', 'addonUpdates', 'addonUpdatesCheckedAt']);
   state.auth = null;
+  state.profiles = [];
+  state.pendingPinProfile = null;
+  state.stremioNotifications = null;
+  state.upcomingEpisodes = [];
+  state.upcomingLoadedFor = null;
   state.library = { movies: [], series: [], continue: [] };
+
+  try {
+    await chrome.action.setBadgeText({ text: '' });
+  } catch (_) {}
 
   // Reset addon manager so next account loads fresh
   AddonManager.reset();
@@ -2028,32 +3078,42 @@ async function loadLibrary(forceRefresh = false, prefetchedCache = null) {
   $('continue-list').appendChild(createSkeletonList(3));
 
   try {
-    const libraryData = await Library.get(state.auth.authKey, forceRefresh, state.librarySort, state.libraryFilter, prefetchedCache);
+    const libraryOptions = {
+      sortType: state.librarySort,
+      filterType: state.libraryFilter,
+      genreFilter: state.libraryGenre,
+      yearFilter: state.libraryYear,
+      userId: state.auth?.userId || null,
+      injectedCache: prefetchedCache,
+      dismissedNotifs: state.dismissedNotifs,
+      countNewEpisodes
+    };
+    const libraryData = await Library.get(state.auth.authKey, forceRefresh, libraryOptions);
     state.library.movies = libraryData.movies;
     state.library.series = libraryData.series;
     state.library.continue = libraryData.continue;
 
+    populateLibraryFilterSelects(libraryData.genres || [], libraryData.years || []);
     renderMovies();
     renderSeries();
     renderContinue();
 
-    // Render Stats
-    chrome.storage.local.get(['library_cache']).then(cached => {
-      const cache = cached.library_cache;
-      if (cache) {
-        let wCount = 0;
-        if (cache.stats && cache.stats.totalWatched !== undefined) {
-          wCount = cache.stats.totalWatched;
-        } else {
-          const allM = cache.movies || [];
-          const allS = cache.series || [];
-          const isStartedOrWatched = (i) => isWatchedItem(i) || (i.state && (i.state.overallTimeWatched > 0 || i.state.timeWatched > 0 || i.state.timeOffset > 0));
-          wCount = allM.filter(isStartedOrWatched).length + allS.filter(isStartedOrWatched).length;
-        }
-        const statWatched = $('stat-watched');
-        if (statWatched) statWatched.textContent = wCount;
+    // Render Stats and fetch unfiltered series notifications / upcoming calendar
+    const cachedStore = await chrome.storage.local.get(['library_cache']);
+    const cache = cachedStore.library_cache;
+    if (cache) {
+      let wCount = 0;
+      if (cache.stats && cache.stats.totalWatched !== undefined) {
+        wCount = cache.stats.totalWatched;
+      } else {
+        const allM = cache.movies || [];
+        const allS = cache.series || [];
+        const isStartedOrWatched = (i) => isWatchedItem(i) || (i.state && (i.state.overallTimeWatched > 0 || i.state.timeWatched > 0 || i.state.timeOffset > 0));
+        wCount = allM.filter(isStartedOrWatched).length + allS.filter(isStartedOrWatched).length;
       }
-    });
+      const statWatched = $('stat-watched');
+      if (statWatched) statWatched.textContent = wCount;
+    }
 
     StremioAPI.getAddons(state.auth.authKey).then(addons => {
       state.addons = addons;
@@ -2096,18 +3156,37 @@ async function loadLibrary(forceRefresh = false, prefetchedCache = null) {
       }
     }).catch(err => console.error("Failed to load addons", err));
 
-    const allItems = [...state.library.movies, ...state.library.series, ...state.library.continue];
-    fetchNotifications(allItems).then(() => {
+    const unfilteredItems = cache
+      ? [...(cache.movies || []), ...(cache.series || []), ...(cache.continue || [])]
+      : [...state.library.movies, ...state.library.series, ...state.library.continue];
+
+    fetchNotifications(unfilteredItems).then(() => {
       // Re-filter continue watching with new episode data
       if (state.auth) {
-        Library.get(state.auth.authKey, true, state.librarySort, state.libraryFilter).then(d => {
+        Library.get(state.auth.authKey, true, {
+          sortType: state.librarySort,
+          filterType: state.libraryFilter,
+          genreFilter: state.libraryGenre,
+          yearFilter: state.libraryYear,
+          userId: state.auth?.userId || null,
+          dismissedNotifs: state.dismissedNotifs,
+          countNewEpisodes
+        }).then(d => {
           state.library.continue = d.continue;
           renderContinue(true);
         });
       }
     });
 
-    if (forceRefresh) showToast(I18N[state.language || 'ar'].msg_updated, 'success');
+    if (state.currentTab === 'upcoming' || forceRefresh) {
+      const seriesList = cache?.series || state.library.series;
+      fetchUpcomingEpisodes(seriesList, forceRefresh).catch(() => {});
+    }
+
+    if (forceRefresh) {
+      refreshUserProfiles().catch(() => {});
+      showToast(I18N[state.language || 'ar'].msg_updated, 'success');
+    }
   } catch (e) {
     console.error('Library load failed:', e);
     if (e.message?.includes('NotAuthorized') || e.message?.includes('401')) {
@@ -2120,28 +3199,6 @@ async function loadLibrary(forceRefresh = false, prefetchedCache = null) {
 }
 
 // ==================== Render Functions ====================
-function renderSearchResults() {
-  const grid = $('search-results-grid');
-  grid.innerHTML = '';
-
-  let results = state.searchResults;
-  if (state.searchFilter !== 'all') {
-    results = results.filter(i => i.type === state.searchFilter);
-  }
-
-  if (results.length === 0) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
-      <div class="empty-state-icon">🔍</div><div>لم يتم العثور على نتائج</div></div>`;
-    return;
-  }
-
-  results.forEach((item, index) => {
-    const card = createItemCard(item);
-    card.style.animationDelay = `${index * 30}ms`;
-    grid.appendChild(card);
-  });
-}
-
 function renderMovies() {
   const grid = $('movies-grid');
   grid.innerHTML = '';
@@ -2323,7 +3380,11 @@ async function openDetail(libraryItem) {
 
   try {
     const meta = await SearchEngine.getMeta(type, imdbId);
-    state.currentDetail = { meta: { ...meta, _id: imdbId, id: imdbId, imdb_id: imdbId, type: type || 'movie' }, libraryItem: { ...libraryItem, _id: imdbId } };
+    state.currentDetail = {
+      meta: { ...meta, _id: imdbId, id: imdbId, imdb_id: imdbId, type: type || 'movie' },
+      libraryItem: { ...libraryItem, _id: imdbId },
+      addonDescription: meta?.description || ''
+    };
     renderDetail(meta, libraryItem);
   } catch (e) {
     console.error('Cinemeta fetch failed:', e);
@@ -2334,9 +3395,11 @@ async function openDetail(libraryItem) {
         description: '', cast: [], genres: [],
         _id: imdbId, id: imdbId, imdb_id: imdbId, type: type || 'movie'
       },
-      libraryItem: { ...libraryItem, _id: imdbId }
+      libraryItem: { ...libraryItem, _id: imdbId },
+      addonDescription: ''
     };
   }
+  loadTmdbDetailEnrichment(imdbId, type, state.currentDetail.addonDescription).catch(() => {});
   chrome.storage.local.set({ currentDetail: state.currentDetail, isFromSearch: state.isFromSearch });
 }
 
@@ -2352,6 +3415,23 @@ function renderDetailBasic(item) {
   const descEl = $('detail-description');
   descEl.textContent = '';
   delete descEl.dataset.original;
+
+  state.currentTmdbDetail = null;
+  state.currentDescMode = 'addon';
+  const descSourceBtn = $('btn-desc-source');
+  if (descSourceBtn) descSourceBtn.classList.add('hidden');
+  const tmdbMetaSec = $('detail-tmdb-meta-section');
+  if (tmdbMetaSec) tmdbMetaSec.classList.add('hidden');
+  const tmdbFactsEl = $('detail-tmdb-facts');
+  if (tmdbFactsEl) tmdbFactsEl.innerHTML = '';
+  const studiosWrap = $('detail-studios-wrap');
+  if (studiosWrap) studiosWrap.classList.add('hidden');
+  const studiosEl = $('detail-studios');
+  if (studiosEl) studiosEl.innerHTML = '';
+  const similarSec = $('detail-similar-section');
+  if (similarSec) similarSec.classList.add('hidden');
+  const similarEl = $('detail-similar-list');
+  if (similarEl) similarEl.innerHTML = '';
 
   const btnTranslate = $('btn-translate');
   if (btnTranslate) {
@@ -2756,6 +3836,15 @@ function switchTab(tabId) {
   const content = $(contentId);
   if (content) content.classList.remove('hidden');
   updateLibrarySortUI();
+
+  if (tabId === 'upcoming') {
+    updateUpcomingSourceUI();
+    if (state.upcomingSource === 'tmdb') {
+      if (state.tmdbApiKey) loadUpcomingActiveSource(false);
+    } else if (state.auth) {
+      loadUpcomingActiveSource(false);
+    }
+  }
 }
 
 function switchSettingsTab(tabId) {
@@ -3338,6 +4427,422 @@ async function fetchNotifications(libraryItems) {
   state.stremioNotifications = { items: notifications, videos: notificationVideos, fetchedAt: Date.now() };
 }
 
+// ==================== Upcoming Episodes & TMDB Explore Calendar ====================
+async function loadUpcomingActiveSource(forceRefresh = false) {
+  updateUpcomingSourceUI();
+  if (state.upcomingSource === 'tmdb') {
+    await fetchTmdbUpcoming(forceRefresh);
+  } else {
+    await fetchUpcomingEpisodes(null, forceRefresh);
+  }
+}
+
+async function fetchTmdbUpcoming(forceRefresh = false) {
+  const listEl = $('upcoming-list');
+  if (!state.tmdbApiKey) {
+    updateUpcomingSourceUI();
+    return;
+  }
+
+  const lang = state.language || 'ar';
+  const prefsSig = JSON.stringify(state.tmdbCalendarPrefs || {});
+  const cacheSig = `${state.tmdbApiKey}:${lang}:${prefsSig}`;
+  if (!forceRefresh && state.tmdbUpcomingLoadedForKey === cacheSig && Array.isArray(state.tmdbUpcomingItems)) {
+    renderUpcoming();
+    return;
+  }
+
+  if (listEl && state.currentTab === 'upcoming') {
+    listEl.classList.remove('hidden');
+    listEl.innerHTML = '';
+    listEl.appendChild(createSkeletonList(4));
+  }
+
+  try {
+    const items = await TMDB.getUpcomingExplore(state.tmdbApiKey, lang, state.tmdbCalendarPrefs);
+    state.tmdbUpcomingItems = items;
+    state.tmdbUpcomingLoadedForKey = cacheSig;
+    renderUpcoming();
+  } catch (e) {
+    console.error('[StremioHub] Failed to fetch TMDB upcoming:', e);
+    state.tmdbUpcomingItems = [];
+    renderUpcoming();
+  }
+}
+
+async function openTmdbWork(item) {
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+  try {
+    let imdbId = item.imdbId;
+    if (!imdbId && item.tmdbId && state.tmdbApiKey) {
+      imdbId = await TMDB.resolveImdbId(item.tmdbId, item.mediaType, state.tmdbApiKey);
+      if (imdbId) item.imdbId = imdbId;
+    }
+    if (!imdbId) {
+      showToast(t.tmdb_no_imdb || 'تعذّر العثور على معرف IMDb لهذا العمل', 'error');
+      return;
+    }
+    openDetail({
+      _id: imdbId,
+      imdb_id: imdbId,
+      id: imdbId,
+      type: item.mediaType === 'series' ? 'series' : 'movie',
+      name: item.showName || item.name || imdbId,
+      poster: item.poster || '',
+      year: item.year || ''
+    });
+  } catch (e) {
+    console.error('[StremioHub] Failed to open TMDB item:', e);
+    showToast(t.tmdb_no_imdb || 'تعذّر العثور على معرف IMDb لهذا العمل', 'error');
+  }
+}
+
+function formatTmdbStatusLabel(status, lang) {
+  const t = I18N[lang || 'ar'] || I18N.ar;
+  const s = (status || '').toLowerCase();
+  if (s === 'returning series') return t.tmdb_status_returning || status;
+  if (s === 'ended') return t.tmdb_status_ended || status;
+  if (s === 'canceled' || s === 'cancelled') return t.tmdb_status_canceled || status;
+  if (s === 'released') return t.tmdb_status_released || status;
+  if (s === 'in production' || s === 'post production' || s === 'planned') return t.tmdb_status_upcoming || status;
+  return status;
+}
+
+function applyDetailDescriptionMode(mode) {
+  const descEl = $('detail-description');
+  const btn = $('btn-desc-source');
+  const btnText = $('btn-desc-source-text');
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+  if (!descEl) return;
+
+  delete descEl.dataset.original;
+  const tmdbOverview = state.currentTmdbDetail?.arabicOverview || '';
+  const addonOverview = state.currentDetail?.addonDescription || state.currentDetail?.meta?.description || '';
+
+  if (mode === 'tmdb' && tmdbOverview) {
+    state.currentDescMode = 'tmdb';
+    descEl.textContent = tmdbOverview;
+    if (btnText) btnText.textContent = t.desc_show_addon || 'عرض وصف الإضافة';
+    if (btn) btn.classList.remove('hidden');
+  } else {
+    state.currentDescMode = 'addon';
+    descEl.textContent = addonOverview || tmdbOverview || '';
+    if (btnText) btnText.textContent = t.desc_show_tmdb_ar || 'عرض الوصف العربي (TMDB)';
+    if (btn) btn.classList.toggle('hidden', !tmdbOverview);
+  }
+}
+
+async function loadTmdbDetailEnrichment(imdbId, mediaType, addonDescription = '') {
+  if (!state.tmdbApiKey || !imdbId || !/^tt\d+$/.test(imdbId)) return;
+
+  try {
+    const tmdb = await TMDB.getWorkDetailsByImdb(imdbId, mediaType, state.tmdbApiKey);
+    if (!tmdb) return;
+    // Prevent race condition if user navigated to another item
+    if (state.currentDetail?.meta?.imdb_id !== imdbId) return;
+
+    state.currentTmdbDetail = tmdb;
+    if (state.currentDetail && addonDescription !== undefined && !state.currentDetail.addonDescription) {
+      state.currentDetail.addonDescription = addonDescription;
+    }
+
+    // 1. Description source toggle & Arabic overview
+    if (tmdb.arabicOverview) {
+      const initialMode = state.preferTmdbArabicDesc !== false ? 'tmdb' : 'addon';
+      applyDetailDescriptionMode(initialMode);
+    }
+
+    // 2. Studios, Networks, Status & Facts
+    const metaSec = $('detail-tmdb-meta-section');
+    const factsEl = $('detail-tmdb-facts');
+    const studiosWrap = $('detail-studios-wrap');
+    const studiosEl = $('detail-studios');
+    const lang = state.language || 'ar';
+
+    let hasAnyTmdbMeta = false;
+    if (factsEl) {
+      factsEl.innerHTML = '';
+      const chips = [];
+      if (tmdb.status) chips.push(formatTmdbStatusLabel(tmdb.status, lang));
+      if (tmdb.countries?.length) chips.push(tmdb.countries.slice(0, 2).join(' · '));
+      if (tmdb.originalLanguage) chips.push(tmdb.originalLanguage);
+      if (tmdb.voteAverage) chips.push(`TMDB ★ ${tmdb.voteAverage}`);
+
+      chips.forEach((text) => {
+        const chip = document.createElement('span');
+        chip.className = 'tmdb-fact-chip';
+        chip.textContent = text;
+        factsEl.appendChild(chip);
+      });
+      if (chips.length > 0) hasAnyTmdbMeta = true;
+    }
+
+    if (studiosWrap && studiosEl) {
+      studiosEl.innerHTML = '';
+      if (tmdb.studios?.length) {
+        tmdb.studios.forEach((st) => {
+          const chip = document.createElement('div');
+          chip.className = 'studio-chip';
+          chip.innerHTML = `${st.logo ? `<img src="${escapeHTML(st.logo)}" alt="${escapeHTML(st.name)}" loading="lazy">` : ''}<span>${escapeHTML(st.name)}</span>`;
+          studiosEl.appendChild(chip);
+        });
+        studiosWrap.classList.remove('hidden');
+        hasAnyTmdbMeta = true;
+      } else {
+        studiosWrap.classList.add('hidden');
+      }
+    }
+
+    if (metaSec) metaSec.classList.toggle('hidden', !hasAnyTmdbMeta);
+
+    // 3. Similar / Recommended Titles
+    const similarSec = $('detail-similar-section');
+    const similarListEl = $('detail-similar-list');
+    if (similarSec && similarListEl) {
+      similarListEl.innerHTML = '';
+      if (tmdb.similar?.length) {
+        tmdb.similar.forEach((sim) => {
+          const card = document.createElement('div');
+          card.className = 'similar-card';
+          card.innerHTML = `
+            <div class="similar-poster-wrap">
+              ${sim.poster
+                ? `<img src="${escapeHTML(sim.poster)}" alt="${escapeHTML(sim.name)}" loading="lazy">`
+                : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;">🎬</div>`}
+              ${sim.rating ? `<span class="similar-rating">★ ${escapeHTML(sim.rating)}</span>` : ''}
+            </div>
+            <div class="similar-title" title="${escapeHTML(sim.name)}">${escapeHTML(sim.name)}</div>
+            ${sim.year ? `<div class="similar-year">${escapeHTML(sim.year)}</div>` : ''}
+          `;
+          card.addEventListener('click', () => openTmdbWork(sim));
+          similarListEl.appendChild(card);
+        });
+        similarSec.classList.remove('hidden');
+      } else {
+        similarSec.classList.add('hidden');
+      }
+    }
+  } catch (e) {
+    console.warn('[StremioHub] TMDB detail enrichment skipped:', e.message);
+  }
+}
+
+async function fetchUpcomingEpisodes(seriesItems = null, forceRefresh = false) {
+  const listEl = $('upcoming-list');
+  if (!state.auth) return;
+
+  const profileKey = state.auth.userId || 'default';
+  if (!forceRefresh && state.upcomingLoadedFor === profileKey && Array.isArray(state.upcomingEpisodes)) {
+    renderUpcoming();
+    return;
+  }
+
+  let sourceSeries = Array.isArray(seriesItems) ? seriesItems : null;
+  if (!sourceSeries || sourceSeries.length === 0) {
+    try {
+      const stored = await chrome.storage.local.get(['library_cache']);
+      const cache = stored.library_cache;
+      if (cache && (!cache.userId || cache.userId === state.auth.userId) && Array.isArray(cache.series)) {
+        sourceSeries = cache.series;
+      }
+    } catch (_) {}
+  }
+  if (!sourceSeries) {
+    sourceSeries = state.library.series || [];
+  }
+
+  const itemMap = {};
+  const seriesIds = [];
+  sourceSeries.forEach((item) => {
+    if (item && item.type === 'series' && !item.removed && /^tt\d+$/.test(item._id) && !itemMap[item._id]) {
+      itemMap[item._id] = item;
+      seriesIds.push(item._id);
+    }
+  });
+
+  if (seriesIds.length === 0) {
+    state.upcomingEpisodes = [];
+    state.upcomingLoadedFor = profileKey;
+    renderUpcoming();
+    return;
+  }
+
+  if (listEl && state.currentTab === 'upcoming') {
+    listEl.innerHTML = '';
+    listEl.appendChild(createSkeletonList(4));
+  }
+
+  const BATCH = 50;
+  const batches = [];
+  for (let i = 0; i < seriesIds.length; i += BATCH) {
+    batches.push(seriesIds.slice(i, i + BATCH));
+  }
+
+  try {
+    const results = await Promise.all(batches.map((batch) =>
+      fetch(`https://v3-cinemeta.strem.io/catalog/series/calendar-videos/calendarVideosIds=${batch.join(',')}.json`)
+        .then((r) => (r.ok ? r.json() : { metasDetailed: [] }))
+        .catch(() => ({ metasDetailed: [] }))
+    ));
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const maxDate = new Date(startOfToday.getTime() + 60 * 24 * 60 * 60 * 1000);
+
+    const upcoming = [];
+    const seenVideoIds = new Set();
+
+    results.forEach((res) => {
+      (res.metasDetailed || []).forEach((meta) => {
+        const imdbId = meta.id || meta.imdb_id;
+        const seriesItem = itemMap[imdbId];
+        if (!imdbId || !seriesItem) return;
+
+        (meta.videos || []).forEach((v) => {
+          const season = Number(v.season || 0);
+          if (season <= 0) return;
+
+          const dateStr = v.released || v.firstAired;
+          if (!dateStr) return;
+
+          const airDate = new Date(dateStr);
+          if (Number.isNaN(airDate.getTime())) return;
+          if (airDate < startOfToday || airDate > maxDate) return;
+
+          const episode = Number(v.episode ?? v.number ?? 0);
+          const dedupKey = `${imdbId}:${season}:${episode}:${dateStr}`;
+          if (seenVideoIds.has(dedupKey)) return;
+          seenVideoIds.add(dedupKey);
+
+          const dayKey = `${airDate.getFullYear()}-${String(airDate.getMonth() + 1).padStart(2, '0')}-${String(airDate.getDate()).padStart(2, '0')}`;
+          upcoming.push({
+            imdbId,
+            seriesItem,
+            showName: meta.name || seriesItem.name || imdbId,
+            poster: meta.poster || seriesItem.poster || '',
+            season,
+            episode,
+            epTitle: v.name || v.title || '',
+            airDateTs: airDate.getTime(),
+            dayKey
+          });
+        });
+      });
+    });
+
+    upcoming.sort((a, b) => a.airDateTs - b.airDateTs || a.season - b.season || a.episode - b.episode);
+    state.upcomingEpisodes = upcoming;
+    state.upcomingLoadedFor = profileKey;
+    renderUpcoming();
+  } catch (e) {
+    console.error('[StremioHub] Failed to fetch upcoming episodes:', e);
+    state.upcomingEpisodes = [];
+    renderUpcoming();
+  }
+}
+
+function renderUpcoming() {
+  const listEl = $('upcoming-list');
+  if (!listEl) return;
+  const lang = state.language || 'ar';
+  const t = I18N[lang] || I18N.ar;
+  const isTmdbMode = state.upcomingSource === 'tmdb';
+
+  if (isTmdbMode && !state.tmdbApiKey) {
+    updateUpcomingSourceUI();
+    return;
+  }
+
+  listEl.classList.remove('hidden');
+  const items = isTmdbMode ? (state.tmdbUpcomingItems || []) : (state.upcomingEpisodes || []);
+
+  listEl.innerHTML = '';
+  if (items.length === 0) {
+    const emptyMsg = isTmdbMode
+      ? (t.empty_upcoming_tmdb || 'لا توجد إصدارات قادمة من TMDB حالياً')
+      : (t.empty_upcoming || 'لا توجد حلقات قادمة قريباً لمسلسلات مكتبتك');
+    listEl.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📅</div>
+      <div>${escapeHTML(emptyMsg)}</div>
+    </div>`;
+    return;
+  }
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const locale = lang === 'ar' ? 'ar-SA' : 'en-US';
+  const dateFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' });
+
+  const groups = new Map();
+  items.forEach((ep) => {
+    if (!groups.has(ep.dayKey)) groups.set(ep.dayKey, []);
+    groups.get(ep.dayKey).push(ep);
+  });
+
+  groups.forEach((eps, dayKey) => {
+    const [y, m, d] = dayKey.split('-').map(Number);
+    const dayDate = new Date(y, m - 1, d);
+    const diffDays = Math.round((dayDate.getTime() - startOfToday.getTime()) / msPerDay);
+
+    let relLabel = '';
+    if (diffDays === 0) relLabel = t.upcoming_today || 'اليوم';
+    else if (diffDays === 1) relLabel = t.upcoming_tomorrow || 'غداً';
+    else relLabel = (t.upcoming_in_days || 'بعد {days} أيام').replace('{days}', diffDays);
+
+    const formattedDate = dateFormatter.format(dayDate);
+    const headerTitle = (diffDays === 0 || diffDays === 1) ? `${relLabel} · ${formattedDate}` : formattedDate;
+    const countLabel = (t.upcoming_episodes_count || '{count}').replace('{count}', eps.length);
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'upcoming-day-group';
+
+    const headerEl = document.createElement('div');
+    headerEl.className = 'upcoming-day-header';
+    headerEl.innerHTML = `<span>${escapeHTML(headerTitle)}</span><span class="upcoming-day-count">${escapeHTML(countLabel)}</span>`;
+    groupEl.appendChild(headerEl);
+
+    const gridEl = document.createElement('div');
+    gridEl.className = 'upcoming-cards-grid';
+
+    eps.forEach((ep) => {
+      const card = document.createElement('div');
+      card.className = 'upcoming-card';
+      const isMovie = ep.mediaType === 'movie';
+      const epCode = isMovie
+        ? (t.upcoming_movie_badge || 'فيلم')
+        : `S${String(ep.season).padStart(2, '0')}E${String(ep.episode).padStart(2, '0')}`;
+      const posterHtml = ep.poster
+        ? `<img class="upcoming-poster" src="${escapeHTML(ep.poster)}" alt="${escapeHTML(ep.showName)}" loading="lazy">`
+        : `<div class="upcoming-poster" style="display:flex;align-items:center;justify-content:center;font-size:18px;">${isMovie ? '🎬' : '📺'}</div>`;
+
+      card.innerHTML = `
+        ${posterHtml}
+        <div class="upcoming-info">
+          <div class="upcoming-show-name">${escapeHTML(ep.showName)}</div>
+          <div class="upcoming-ep-meta">
+            <span class="upcoming-ep-badge ${isMovie ? 'movie' : ''}">${escapeHTML(epCode)}</span>
+            <span class="upcoming-countdown ${diffDays === 0 ? 'today' : ''}">${escapeHTML(relLabel)}</span>
+          </div>
+          ${ep.epTitle ? `<div class="upcoming-ep-title">${escapeHTML(ep.epTitle)}</div>` : ''}
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        if (ep.source === 'tmdb') {
+          openTmdbWork(ep);
+        } else if (ep.seriesItem) {
+          openDetail(ep.seriesItem);
+        }
+      });
+      gridEl.appendChild(card);
+    });
+
+    groupEl.appendChild(gridEl);
+    listEl.appendChild(groupEl);
+  });
+}
+
 
 
 function updateBackBtnIcon() {
@@ -3387,21 +4892,16 @@ const AddonManager = {
   // Save addons to Stremio API
   async saveAddons(addons) {
     if (!state.auth?.authKey) throw new Error('Not logged in');
-    //  طبقة حماية: لا تسمح بحفظ قائمة فارغة أبداً
+    if (state.auth?.canManageAddons === false) {
+      throw new Error(this.t('addon_restricted_msg'));
+    }
     if (!addons || addons.length === 0) {
       const errMsg = state.language === 'ar'
         ? 'خطأ: القائمة فارغة، أعد تحميل الإضافات أولاً'
         : 'Error: Empty addon list — please refresh addons first';
       throw new Error(errMsg);
     }
-    const res = await fetch('https://api.strem.io/api/addonCollectionSet', {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ authKey: state.auth.authKey, addons })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
-    return true;
+    return StremioAPI.setAddons(state.auth.authKey, addons);
   },
 
   // Fetch manifest from a URL and install
@@ -3647,13 +5147,14 @@ function renderAddonsList() {
   AddonManager._addons.forEach((addon, idx) => {
     const manifest = addon.manifest || {};
     const isProtected = addon.flags?.protected || addon.flags?.official || false;
+    const restricted = state.auth?.canManageAddons === false;
     const name = manifest.name || manifest.id || 'Unknown Addon';
     const version = manifest.version ? `v${manifest.version}` : '';
     const logoUrl = manifest.logo || null;
 
     const card = document.createElement('div');
     card.className = 'addon-card';
-    card.draggable = true;
+    card.draggable = !restricted;
     card.dataset.idx = idx;
 
     const iconHtml = logoUrl
@@ -3717,6 +5218,10 @@ function renderAddonsList() {
 
     // Drag & Drop
     card.addEventListener('dragstart', (e) => {
+      if (state.auth?.canManageAddons === false) {
+        e.preventDefault();
+        return;
+      }
       dragSrcIdx = idx;
       card.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
@@ -3749,6 +5254,8 @@ function renderAddonsList() {
 
     container.appendChild(card);
   });
+
+  updateAddonRestrictionUI();
 }
 
 function openCatalogModal(addonIdx) {
@@ -3864,6 +5371,7 @@ async function loadAndRenderAddons() {
   try {
     await AddonManager.fetchAddons();
     renderAddonsList();
+    updateAddonRestrictionUI();
   } catch (e) {
     showToast(e.message || AddonManager.t('addon_err_fetch'), 'error');
   } finally {
@@ -4852,20 +6360,288 @@ function fetchAndRenderPopupRatings(item) {
 }
 
 
+// ==================== Extension Settings Backup & Restore ====================
+const EXTENSION_SETTINGS_ALLOWLIST = [
+  'language',
+  'autoSave',
+  'showLibrarySort',
+  'librarySort',
+  'libraryFilter',
+  'libraryGenre',
+  'libraryYear',
+  'popupSize',
+  'theme',
+  'cardAnimation',
+  'detailMode',
+  'openMethod',
+  'metaAddon',
+  'sitesEnabled',
+  'siteActions',
+  'webSwitcher',
+  'toastEnabled',
+  'toastPosition',
+  'disableAddonWarning',
+  'disableProtectedWarning',
+  'autoSyncAddons',
+  'ratingsEnabled',
+  'popupRatingsEnabled',
+  'ratingsSource',
+  'mdblistApiKey',
+  'publicmetadbApiKey',
+  'tmdbApiKey',
+  'upcomingSource',
+  'tmdbCalendarPrefs',
+  'preferTmdbArabicDesc',
+  'ratingPreferences',
+  'webCustomFont',
+  'webCustomFontFile',
+  'webCustomFontName',
+  'webOledEnabled',
+  'webAccentColor'
+];
+
+async function exportExtensionSettings() {
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+  try {
+    const stored = await chrome.storage.local.get(EXTENSION_SETTINGS_ALLOWLIST);
+    const settingsPayload = {};
+    EXTENSION_SETTINGS_ALLOWLIST.forEach((key) => {
+      if (stored[key] !== undefined) settingsPayload[key] = stored[key];
+    });
+
+    const backup = {
+      app: 'StremioHub',
+      type: 'extension-settings',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: settingsPayload
+    };
+
+    const json = JSON.stringify(backup, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.download = `stremiohub-settings-${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    showToast(t.ext_export_ok || 'تم تصدير إعدادات الإضافة ✓', 'success');
+  } catch (e) {
+    console.error('[StremioHub] Failed to export settings:', e);
+    showToast(t.ext_import_err || 'فشل تصدير الإعدادات', 'error');
+  }
+}
+
+function applyImportedSettingsToUI(s) {
+  if (s.language) {
+    state.language = s.language;
+    applyI18N(state.language);
+    if ($('setting-language')) $('setting-language').value = state.language;
+  }
+  if (typeof s.autoSave === 'boolean') {
+    state.autoSave = s.autoSave;
+    if ($('setting-autosave')) $('setting-autosave').checked = s.autoSave;
+  }
+  if (typeof s.showLibrarySort === 'boolean') {
+    state.showLibrarySort = s.showLibrarySort;
+    if ($('setting-show-sort')) $('setting-show-sort').checked = s.showLibrarySort;
+  }
+  if (s.librarySort) state.librarySort = s.librarySort;
+  if (s.libraryFilter) state.libraryFilter = s.libraryFilter;
+  if (s.libraryGenre) state.libraryGenre = s.libraryGenre;
+  if (s.libraryYear) state.libraryYear = s.libraryYear;
+
+  if (s.popupSize) {
+    state.popupSize = s.popupSize;
+    document.body.classList.remove('compact-mode', 'mini-mode');
+    if (s.popupSize === 'compact') document.body.classList.add('compact-mode');
+    else if (s.popupSize === 'mini') document.body.classList.add('mini-mode');
+    if ($('setting-popup-size')) $('setting-popup-size').value = s.popupSize;
+  }
+  if (s.theme) {
+    state.theme = s.theme;
+    document.body.classList.toggle('theme-oled', s.theme === 'oled');
+    if ($('setting-theme')) $('setting-theme').value = s.theme;
+  }
+  if (s.cardAnimation) {
+    state.cardAnimation = s.cardAnimation;
+    document.body.classList.remove('anim-spring', 'anim-smooth', 'anim-none');
+    document.body.classList.add(`anim-${s.cardAnimation}`);
+    if ($('setting-card-anim')) $('setting-card-anim').value = s.cardAnimation;
+  }
+  if (s.detailMode) {
+    state.detailMode = s.detailMode;
+    document.body.classList.toggle('detail-mode-card', s.detailMode === 'card');
+    if ($('setting-detail-mode')) $('setting-detail-mode').value = s.detailMode;
+  }
+  if (s.openMethod) {
+    state.openMethod = s.openMethod;
+    if ($('setting-open-method')) $('setting-open-method').value = s.openMethod;
+  }
+  if (s.metaAddon) {
+    state.metaAddon = s.metaAddon;
+    if ($('setting-meta-addon')) $('setting-meta-addon').value = s.metaAddon;
+  }
+  if (typeof s.webSwitcher === 'boolean') {
+    state.webSwitcher = s.webSwitcher;
+    if ($('setting-web-switcher')) $('setting-web-switcher').checked = s.webSwitcher;
+  }
+  if (typeof s.toastEnabled === 'boolean') {
+    state.toastEnabled = s.toastEnabled;
+    if ($('setting-toast-enabled')) $('setting-toast-enabled').checked = s.toastEnabled;
+  }
+  if (s.toastPosition) {
+    state.toastPosition = s.toastPosition;
+    if ($('setting-toast-position')) $('setting-toast-position').value = s.toastPosition;
+  }
+  if (typeof s.disableAddonWarning === 'boolean') {
+    state.disableAddonWarning = s.disableAddonWarning;
+    if ($('setting-disable-addon-warning')) $('setting-disable-addon-warning').checked = s.disableAddonWarning;
+  }
+  if (typeof s.disableProtectedWarning === 'boolean') {
+    state.disableProtectedWarning = s.disableProtectedWarning;
+    if ($('setting-disable-protected-warning')) $('setting-disable-protected-warning').checked = s.disableProtectedWarning;
+  }
+  if (typeof s.autoSyncAddons === 'boolean') {
+    state.autoSyncAddons = s.autoSyncAddons;
+    if ($('setting-auto-sync-addons')) $('setting-auto-sync-addons').checked = s.autoSyncAddons;
+  }
+  if (s.sitesEnabled && typeof s.sitesEnabled === 'object') {
+    state.sitesEnabled = s.sitesEnabled;
+    Object.keys(s.sitesEnabled).forEach((site) => {
+      const el = $(`site-${site}`);
+      if (el) el.checked = s.sitesEnabled[site] !== false;
+    });
+  }
+  if (s.siteActions && typeof s.siteActions === 'object') {
+    state.siteActions = s.siteActions;
+    Object.keys(s.siteActions).forEach((site) => {
+      const el = $(`action-${site}`);
+      if (el) el.value = s.siteActions[site] || 'save';
+    });
+  }
+
+  if (typeof s.ratingsEnabled === 'boolean' && $('setting-ratings-enabled')) {
+    $('setting-ratings-enabled').checked = s.ratingsEnabled;
+  }
+  if (typeof s.popupRatingsEnabled === 'boolean' && $('setting-popup-ratings-enabled')) {
+    $('setting-popup-ratings-enabled').checked = s.popupRatingsEnabled;
+  }
+  if (s.ratingsSource && $('setting-ratings-source')) {
+    $('setting-ratings-source').value = s.ratingsSource;
+    if (typeof toggleApiKeyCards === 'function') toggleApiKeyCards(s.ratingsSource);
+  }
+  if (s.mdblistApiKey !== undefined && $('setting-mdblist-key')) {
+    $('setting-mdblist-key').value = s.mdblistApiKey;
+  }
+  if (s.publicmetadbApiKey !== undefined && $('setting-publicmetadb-key')) {
+    $('setting-publicmetadb-key').value = s.publicmetadbApiKey;
+  }
+  if (s.tmdbApiKey !== undefined) {
+    state.tmdbApiKey = s.tmdbApiKey;
+    state.tmdbUpcomingLoadedForKey = null;
+    if ($('setting-tmdb-key')) $('setting-tmdb-key').value = s.tmdbApiKey;
+  }
+  if (s.upcomingSource === 'tmdb' || s.upcomingSource === 'library') {
+    state.upcomingSource = s.upcomingSource;
+    updateUpcomingSourceUI();
+  }
+  if (s.tmdbCalendarPrefs && typeof s.tmdbCalendarPrefs === 'object') {
+    state.tmdbCalendarPrefs = { ...state.tmdbCalendarPrefs, ...s.tmdbCalendarPrefs };
+    state.tmdbUpcomingLoadedForKey = null;
+    syncTmdbCalendarFiltersUI();
+  }
+  if (typeof s.preferTmdbArabicDesc === 'boolean') {
+    state.preferTmdbArabicDesc = s.preferTmdbArabicDesc;
+  }
+  if (s.ratingPreferences && typeof s.ratingPreferences === 'object') {
+    Object.keys(s.ratingPreferences).forEach((key) => {
+      const cb = $(`pref-${key}`);
+      if (cb) cb.checked = s.ratingPreferences[key] !== false;
+    });
+  }
+  if (s.webCustomFont !== undefined && $('setting-web-font')) {
+    $('setting-web-font').value = s.webCustomFont;
+  }
+  if (typeof s.webOledEnabled === 'boolean' && $('setting-web-oled')) {
+    $('setting-web-oled').checked = s.webOledEnabled;
+  }
+  if (s.webAccentColor) {
+    if ($('setting-web-accent')) $('setting-web-accent').value = s.webAccentColor;
+    if ($('setting-web-accent-text')) $('setting-web-accent-text').value = s.webAccentColor.toUpperCase();
+    document.querySelectorAll('.color-swatch').forEach((swatch) => {
+      swatch.classList.toggle('active', swatch.dataset.color.toLowerCase() === s.webAccentColor.toLowerCase());
+    });
+  }
+
+  updateLibrarySortUI();
+  renderUserProfilesUI();
+  setTimeout(() => {
+    syncTabIndicator();
+    if (state.currentScreen === 'settings') {
+      switchSettingsTab(state.currentSettingsTab || 'general');
+    }
+  }, 20);
+  broadcastStyleUpdate({
+    font: s.webCustomFont,
+    oled: s.webOledEnabled,
+    accentColor: s.webAccentColor
+  });
+}
+
+async function importExtensionSettings(file) {
+  const t = I18N[state.language || 'ar'] || I18N.ar;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const rawSettings = parsed && typeof parsed === 'object'
+      ? (parsed.type === 'extension-settings' && parsed.settings && typeof parsed.settings === 'object'
+          ? parsed.settings
+          : (!Array.isArray(parsed) && parsed.app === 'StremioHub' && parsed.settings ? parsed.settings : null))
+      : null;
+
+    if (!rawSettings) {
+      throw new Error('Invalid format');
+    }
+
+    const sanitized = {};
+    EXTENSION_SETTINGS_ALLOWLIST.forEach((key) => {
+      if (Object.prototype.hasOwnProperty.call(rawSettings, key) && rawSettings[key] !== undefined) {
+        sanitized[key] = rawSettings[key];
+      }
+    });
+
+    if (Object.keys(sanitized).length === 0) {
+      throw new Error('No valid settings keys');
+    }
+
+    await chrome.storage.local.set(sanitized);
+    applyImportedSettingsToUI(sanitized);
+    if (state.auth?.authKey) {
+      loadLibrary(false).catch(() => {});
+    }
+
+    showToast(t.ext_import_ok || 'تم استيراد الإعدادات بنجاح ✓', 'success');
+  } catch (e) {
+    console.error('[StremioHub] Failed to import settings:', e);
+    showToast(t.ext_import_err || 'ملف الإعدادات غير صالح', 'error');
+  }
+}
+
 // ==================== Firefox Popup Workaround ====================
 document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const openSettingsTab = urlParams.get('settingsTab');
   if (openSettingsTab) {
     setTimeout(() => {
+      if (state.auth?.authKey) {
+        showScreen('settings');
+      }
       const tabBtn = document.querySelector(`.settings-tab-btn[data-settings-tab="${openSettingsTab}"]`);
       if (tabBtn) tabBtn.click();
-      
-      const settingsOverlay = document.getElementById('settings-overlay');
-      if (settingsOverlay) {
-        settingsOverlay.classList.remove('hidden');
-        settingsOverlay.classList.add('visible');
-      }
-    }, 150);
+      else switchSettingsTab(openSettingsTab);
+    }, 250);
   }
 });

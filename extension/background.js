@@ -76,13 +76,7 @@ async function checkAddonUpdates(authKey) {
   // 1. جلب الإضافات المثبتة من Stremio API
   let addons = [];
   try {
-    const res = await fetch('https://api.strem.io/api/addonCollectionGet', {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ authKey, update: true })
-    });
-    const data = await res.json();
-    addons = data?.result?.addons || [];
+    addons = await StremioAPI.getAddons(authKey);
   } catch (err) {
     console.warn('[StremioHub] checkAddonUpdates: failed to fetch addons list', err);
     return [];
@@ -193,6 +187,21 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 import { StremioAPI } from './modules/stremio-api.js';
+import { TMDB } from './modules/tmdb.js';
+
+async function resolveOptionalImdbId(message) {
+  if (message.imdbId) return message.imdbId;
+  if (message.tmdbId) {
+    try {
+      const { tmdbApiKey } = await chrome.storage.local.get(['tmdbApiKey']);
+      if (tmdbApiKey) {
+        const imdbId = await TMDB.resolveImdbId(message.tmdbId, message.mediaType || 'movie', tmdbApiKey);
+        if (imdbId) return imdbId;
+      }
+    } catch (_) {}
+  }
+  return null;
+}
 
 // ==================== Message Listener ====================
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -222,19 +231,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const { transportUrl } = message;
         const { stremio_auth } = await chrome.storage.local.get(['stremio_auth']);
         if (!stremio_auth?.authKey) throw new Error('not_logged_in');
+        if (stremio_auth.canManageAddons === false) throw new Error('addon_manage_restricted');
 
         // 1. جلب الـ manifest الجديد
         const newManifest = await fetchRemoteManifest(transportUrl);
         if (!newManifest?.id) throw new Error('invalid_manifest');
 
         // 2. جلب قائمة الإضافات الحالية
-        const listRes = await fetch('https://api.strem.io/api/addonCollectionGet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({ authKey: stremio_auth.authKey, update: true })
-        });
-        const listData = await listRes.json();
-        const addons = listData?.result?.addons || [];
+        const addons = await StremioAPI.getAddons(stremio_auth.authKey);
 
         // 3. استبدال الإضافة القديمة بالجديدة (نفس transportUrl)
         const updatedAddons = addons.map(addon => {
@@ -245,13 +249,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         });
 
         // 4. رفع التحديث لـ Stremio API
-        const saveRes = await fetch('https://api.strem.io/api/addonCollectionSet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({ authKey: stremio_auth.authKey, addons: updatedAddons })
-        });
-        const saveData = await saveRes.json();
-        if (saveData.error) throw new Error(typeof saveData.error === 'string' ? saveData.error : 'save_failed');
+        await StremioAPI.setAddons(stremio_auth.authKey, updatedAddons);
 
         // 5. إزالة الإضافة من قائمة التحديثات المحفوظة
         const { addonUpdates = [] } = await chrome.storage.local.get(['addonUpdates']);
@@ -279,19 +277,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // 1. جلب التوثيق
         const { stremio_auth } = await chrome.storage.local.get(['stremio_auth']);
         if (!stremio_auth?.authKey) throw new Error('not_logged_in');
+        if (stremio_auth.canManageAddons === false) throw new Error('addon_manage_restricted');
 
         // 2. جلب المانيفست الجديد
         const newManifest = await fetchRemoteManifest(newTransportUrl);
         if (!newManifest?.id) throw new Error('invalid_manifest');
 
         // 3. جلب قائمة الإضافات الحالية
-        const listRes = await fetch('https://api.strem.io/api/addonCollectionGet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({ authKey: stremio_auth.authKey, update: true })
-        });
-        const listData = await listRes.json();
-        const addons = listData?.result?.addons || [];
+        const addons = await StremioAPI.getAddons(stremio_auth.authKey);
 
         // 4. البحث عن الإضافة القديمة
         const oldAddonIndex = addons.findIndex(a => a.transportUrl === oldTransportUrl);
@@ -310,13 +303,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         };
 
         // 6. الحفظ
-        const saveRes = await fetch('https://api.strem.io/api/addonCollectionSet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({ authKey: stremio_auth.authKey, addons })
-        });
-        const saveData = await saveRes.json();
-        if (saveData.error) throw new Error(typeof saveData.error === 'string' ? saveData.error : 'save_failed');
+        await StremioAPI.setAddons(stremio_auth.authKey, addons);
 
         // 7. إزالة من قائمة التحديثات وتحديث الـ Badge
         const { addonUpdates = [] } = await chrome.storage.local.get(['addonUpdates']);
@@ -373,11 +360,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!stremio_auth?.authKey) throw new Error('Not logged in');
 
         let itemMeta = null;
+        const resolvedImdbId = await resolveOptionalImdbId(message);
         
-        // If imdbId is provided directly, we can fetch exactly
-        if (message.imdbId) {
+        // If imdbId is provided directly (or resolved via TMDB ID), fetch exact Cinemeta record
+        if (resolvedImdbId) {
           const type = message.mediaType || 'movie';
-          const metaRes = await fetch(`https://v3-cinemeta.strem.io/meta/${type}/${message.imdbId}.json`);
+          const metaRes = await fetch(`https://v3-cinemeta.strem.io/meta/${type}/${resolvedImdbId}.json`);
           if (metaRes.ok) {
             const data = await metaRes.json();
             if (data.meta) itemMeta = data.meta;
@@ -411,8 +399,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!itemMeta) {
           // Fallback minimal meta if cinemeta fails
           itemMeta = {
-            id: message.imdbId || `custom:${Date.now()}`,
+            id: resolvedImdbId || `custom:${Date.now()}`,
             name: message.query,
+            poster: message.poster || '',
             type: message.mediaType || 'movie',
             year: message.year || ''
           };
@@ -423,7 +412,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // Invalidate library cache
         await chrome.storage.local.remove(['library_cache']);
 
-        sendResponse({ success, itemMeta });
+        const hasMultipleProfiles = Array.isArray(stremio_auth.profiles) && stremio_auth.profiles.length > 1;
+        sendResponse({
+          success,
+          itemMeta,
+          profileName: stremio_auth.profileName || null,
+          hasMultipleProfiles
+        });
       } catch (err) {
         sendResponse({ success: false, error: err.message });
       }
@@ -434,7 +429,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'OPEN_IN_STREMIO_DIRECT') {
     (async () => {
       try {
-        let imdbId = message.imdbId;
+        let imdbId = await resolveOptionalImdbId(message);
         const type = message.mediaType || 'movie';
         
         if (!imdbId && message.query) {
